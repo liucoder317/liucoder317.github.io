@@ -51,18 +51,17 @@ window.PROFILE_DATA = {
       { path: "firmware/bsp/", description: "板级参数与 PWM / ADC / COMP / DAC 驱动" },
       { path: "firmware/servo/", description: "应用状态机、开环运行与故障保护" },
       { path: "firmware/foc/", description: "纯 C 控制算法，可在主机运行 GCC 单测" },
-      { path: "firmware/comm/", description: "通信协议层，Classic CAN / MIT 阻抗与 UART 遥测（M6 计划）" },
+      { path: "firmware/comm/", description: "通信协议层，Classic CAN（500 kbps，PDO ≤ 8 B）/ CiA 402 与 UART 录波编解码（M5 计划）" },
     ],
     // 里程碑与项目 README 同步。状态使用 done、active 或 planned。
     roadmap: [
       { code: "M0", status: "done", label: "仓库骨架、CubeMX/Keil 工程、时钟与心跳灯验证" },
       { code: "M1", status: "done", label: "20 kHz 中心对齐 PWM、500 ns 死区、双 ADC 同步采样、零偏校准、过欠压与两级过流、bsp/ 与 servo/ 重构" },
       { code: "M2", status: "done", label: "Clarke / Park / 反 Park / SVPWM、开环 VF 运行、PC 端单元测试（11/11 通过 + 24 V 真机正反转验收）" },
-      { code: "M3", status: "active", label: "d/q 轴 PI 电流环、IF 启动、抗积分饱和" },
-      { code: "M4", status: "planned", label: "编码器（SPI / ABZ）、零位/方向/极对数自动检测、速度环" },
-      { code: "M5", status: "planned", label: "位置环、完整故障状态机与故障码（发布 v0.1）" },
-      { code: "M6", status: "planned", label: "经典 CAN 协议（含 MIT 阻抗模式）、Python 上位机" },
-      { code: "M7", status: "planned", label: "拖动示教与复现、虚拟档位旋钮" },
+      { code: "M3", status: "active", label: "M3.0 极性/首拍/D_max 门禁与 256 帧同步录波；锁轴双向 Id 阶跃跟踪与抗饱和、模型对标（按需补开环 Rs/Ls 辨识与 CORDIC）" },
+      { code: "M4", status: "planned", label: "单反馈有感速度环（KTH7823 上电绝对角对齐 + TIM4 ABZ 模计数展开），随后补双接口诊断" },
+      { code: "M5", status: "planned", label: "单位置模式、CiA 402 状态机与安全再使能、经典 CAN（500 kbps，PDO ≤ 8 B）与命令超时（发布 v1.0；随后补 MIT 阻抗）" },
+      { code: "M6", status: "planned", label: "按需二选一扩展（可复现最小 CANopen 子集 或 双板 500 kbps 经典 CAN 失联/拥塞测试）" },
     ],
     docLinks: [
       { label: "仓库主页", url: "https://github.com/liucoder317/foc-joint-servo" },
@@ -74,7 +73,7 @@ window.PROFILE_DATA = {
   evidence: {
     benchTable: [
       ["PWM 与死区", "20 kHz 中心对齐，500 ns 死区（DTG=85）", "20 kHz / 50 µs，MCU 侧 3.3 V 实测死区 500 ns"],
-      ["同步采样与中断耗时", "TIM1_TRGO2 对齐下桥中点，20 kHz 周期 50 µs", "精确落于下桥中点；DBG_ADC (PB9) 耗时：M1.2 纯采样 542 ns（1.08%）→ M2.4 VF 开环 12.75 µs（25.5%，不含压栈出栈）"],
+      ["同步采样与中断耗时", "TIM1_TRGO2 下桥导通窗口触发，半周期重载可用预算 < 23.2 µs", "已验证低占空比工况落于下桥导通窗口；DBG_ADC (PB9) 应用回调内耗时：M1.2 纯采样 542 ns → M2.4 VF 静止态 12.75 µs（不含 ADC 转换与压栈出栈）"],
       ["零偏校准", "上电 1024 帧校准，空载 |i_abc| < 0.1 A", "校准后静态 i_abc 在 ±0.04 A 内"],
       ["母线保护", "UVP < 18 V、OVP > 32 V，锁存清 MOE = 0", "24 V 读数 23.96～23.99 V；过欠压均立即断波锁存，断波后采样不断"],
       ["过流保护", "W 相硬件 Break（+6 A，BKF=15）+ 三相软过流（M1 ±5 A / M2 ±3 A）", "硬件/软件注入均立即清 MOE = 0 锁存；叠加故障时首故障码保持不变"],
@@ -108,9 +107,9 @@ window.PROFILE_DATA = {
       },
     ],
     knownBoundaries: [
-      "M3 前置核对电流采样极性。M2.4 中 i_abc 符号与 duty 偏离方向反相，疑似板载运放为反相接法，进入电流闭环前须结合原理图确认并统一极性。",
-      "评估 ES0431 §2.5.11 双 ADC 并行勘误。当前 ADC1 / ADC2 转换窗口重叠，空载静态误差在 ±0.04 A 内，待 M3 带载闭环时评估错相或调整分频。",
-      "待复测 FD6288T 后端栅极死区及 M3 完整 20 kHz ISR 耗时，并对比单步回绕、查表与 G4 硬件 CORDIC 的优化效果。",
+      "M3.0 电流采样极性实测收口。已核实原理图为低桥正增益差分采样（与“桥臂流向电机为正”的 FOC 约定方向相反），与 M2.4 反号现象一致，带电闭环前须统一符号并做低压固定矢量实测。",
+      "评估 ES0431 §2.5.11 双 ADC 并行勘误。当前 ADC1 / ADC2 转换窗口重叠，空载静态误差在 ±0.04 A 内，M3.0 将在封波态补测单/双 ADC 噪声基线。",
+      "待复测 FD6288T 后端栅极死区及 M3 完整“ADC 触发 → 最后一次 CCR 写入”耗时（可用预算 < 23.2 µs），按实测余量决定是否引入 G4 硬件 CORDIC。",
     ],
   },
   stack: [
