@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="liucoder317 的嵌入式与电机控制作品集，涵盖 STM32、纯 C FOC、经典 CAN、24 V PMSM 台架验证与实测波形。">
+  <title>liucoder317 · 嵌入式与电机控制作品集</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='4' fill='%2314161A'/%3E%3Cpath d='M7 27h8l5-14 7 22 5-14h9' fill='none' stroke='%23FF6B1A' stroke-width='3'/%3E%3C/svg%3E">
+  <script>
+    try {
+      if (localStorage.getItem("liucoder317-theme") === "scope") {
+        document.documentElement.dataset.theme = "scope";
+      }
+    } catch (error) {
+      if (error.name !== "SecurityError") throw error;
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/profile-data.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">跳到正文</a>
+  <div class="shell">
+    <aside class="rail" aria-label="个人资料与示波器">
+      <header class="identity">
+        <div class="rail-top">
+          <p class="doc-code mono" id="doc-code">DOC // LIUCODER317-REV.26</p>
+          <button class="button mono theme-button" id="theme-button" type="button" aria-label="Scope 深色主题" aria-pressed="false" hidden>
+            <span class="theme-icon" aria-hidden="true"></span><span id="theme-label">PAPER</span>
+          </button>
+        </div>
+        <h1 id="handle">liucoder317</h1>
+        <p class="role" id="role">Embedded &amp; Motor Control Engineer</p>
+        <p class="tagline" id="tagline">专注 STM32 底层驱动、纯 C 手写 FOC 伺服控制与经典 CAN 通信。</p>
+        <p class="availability" id="availability">寻找嵌入式软件 / 电机控制机会</p>
+      </header>
+
+      <nav class="rail-nav" data-nav aria-label="章节导航"></nav>
+
+      <figure class="scope" id="scope" hidden>
+        <figcaption class="scope-header mono">
+          <span><span class="scope-icon" aria-hidden="true">⌁</span> FOC SIGNAL MONITOR</span>
+          <span class="scope-indicator" id="scope-indicator">HOLD</span>
+        </figcaption>
+        <canvas id="scope-canvas" role="img" aria-label="Ta、Tb、Tc 三相 SVPWM 占空比模拟波形" width="600" height="272">FOC 三相模拟波形</canvas>
+        <div class="scope-readout mono">
+          <span id="scope-channels"><span>Ta</span><span>Tb</span><span>Tc</span></span>
+          <span>f<sub>pwm</sub> 20 kHz · θ<sub>e</sub> <span id="scope-angle">000</span>°</span>
+        </div>
+        <div class="scope-controls">
+          <button class="button mono" id="scope-mode" type="button" aria-label="三相正弦模式" aria-pressed="false">SVPWM</button>
+          <button class="button mono" id="scope-run" type="button" aria-label="运行波形动画" aria-pressed="false">HOLD</button>
+        </div>
+      </figure>
+
+      <div class="rail-actions" id="rail-actions"></div>
+    </aside>
+
+    <nav class="mobile-nav" data-nav aria-label="章节导航"></nav>
+
+    <main id="content" tabindex="-1">
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 class="section-title" id="overview-title">工程概览</h2>
+        <div id="overview-content">
+          <p>在 STM32G4 / F4 / F1 上开发分层 C 固件，使用 GCC 主机单测和 24 V 永磁同步电机（PMSM）验证纯 C FOC。</p>
+        </div>
+      </section>
+      <section id="flagship" aria-labelledby="flagship-title">
+        <h2 class="section-title" id="flagship-title">核心项目 · FOC</h2>
+        <div id="flagship-content">
+          <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 是基于 STM32G431CBU6 的单关节 FOC 伺服驱动器。已完成 M0–M2，正在推进 M3 电流环。</p>
+        </div>
+      </section>
+      <section id="evidence" aria-labelledby="evidence-title">
+        <h2 class="section-title" id="evidence-title">实测证据与波形</h2>
+        <div id="evidence-content">
+          <p>已核验 20 kHz 中心对齐互补 PWM、500 ns MCU 侧死区和 24 V 带电机 VF 开环正反转。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
+        </div>
+      </section>
+      <section id="stack" aria-labelledby="stack-title">
+        <h2 class="section-title" id="stack-title">技术栈与实验台</h2>
+        <div id="stack-content"><p>C · STM32G4 / F4 / F1 · TIM1 · ADC · Classic CAN · GCC</p></div>
+      </section>
+      <section id="projects" aria-labelledby="projects-title" hidden>
+        <h2 class="section-title" id="projects-title">更多项目</h2>
+        <div id="projects-content"></div>
+      </section>
+      <section id="contact" aria-labelledby="contact-title">
+        <h2 class="section-title" id="contact-title">联系与链接</h2>
+        <div id="contact-content"><p>欢迎通过 <a href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">GitHub 主页</a>或项目仓库交流。</p></div>
+      </section>
+      <noscript><p>启用 JavaScript 后可查看台架实测图、完整参数和交互波形。</p></noscript>
+      <footer class="site-footer mono">© 2026 liucoder317 · Static HTML / CSS / JS · GitHub Pages</footer>
+    </main>
+  </div>
+
+  <dialog class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-describedby="lightbox-caption">
+    <div class="lightbox-panel">
+      <header class="lightbox-header">
+        <h2 class="mono" id="lightbox-title"></h2>
+        <button class="button" id="lightbox-close" type="button" autofocus>关闭 <span aria-hidden="true">×</span></button>
+      </header>
+      <img id="lightbox-image" alt="">
+      <p id="lightbox-caption"></p>
+      <div class="lightbox-controls">
+        <button class="button" id="lightbox-prev" type="button">← 上一张</button>
+        <span class="mono" id="lightbox-index" aria-live="polite"></span>
+        <button class="button" id="lightbox-next" type="button">下一张 →</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
