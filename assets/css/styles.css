@@ -308,7 +308,7 @@ section:not([hidden]) ~ section:not([hidden]) { margin-top: clamp(38px, 6vw, 68p
 .media-card:hover { border-color: var(--accent); }
 .media-frame { display: block; padding: 7px; border-bottom: 1px solid var(--border); background: var(--surface-elevated); }
 .media-frame img { aspect-ratio: 16 / 9; object-fit: contain; }
-.architecture .media-frame, .lightbox img.architecture-image { background: #0B101A; }
+.architecture .media-frame, .lightbox img.architecture-image { background: #FFFFFF; }
 .architecture img { aspect-ratio: 1520 / 880; }
 .media-caption { display: flex; justify-content: space-between; align-items: flex-start; gap: 7px; padding: 9px 11px; }
 .media-title { display: block; font-size: 0.83rem; font-weight: 700; }
