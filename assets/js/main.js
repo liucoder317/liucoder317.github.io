@@ -140,10 +140,91 @@
     return element("figure", "", card);
   }
 
+  const LEVELS = {
+    bench: "台架实测",
+    host: "主机单测",
+    plan: "计划",
+  };
+
+  function levelTag(level) {
+    return element("span", `level-tag ${level}`, LEVELS[level] || level);
+  }
+
+  function renderHeroEvidence(evidenceMeta, gallery, openImage) {
+    const host = byId("hero-evidence");
+    const item = gallery[evidenceMeta.galleryIndex];
+    if (!host || !item) return;
+
+    const image = element("img");
+    image.src = item.src;
+    image.alt = item.alt;
+
+    const frame = element("button", "hero-evidence-frame", image,
+      element("span", "expand-pill mono", svgIcon("expand", 13), element("span", "", "放大")));
+    frame.type = "button";
+    frame.setAttribute("aria-haspopup", "dialog");
+    frame.setAttribute("aria-label", `放大查看 ${item.title}`);
+    frame.addEventListener("click", () => openImage(item, frame));
+
+    const stats = element(
+      "dl",
+      "hero-evidence-stats",
+      ...evidenceMeta.stats.map(({ value, label }) =>
+        element("div", "", element("dt", "", label), element("dd", "mono", value))),
+    );
+
+    host.replaceChildren(
+      element("figcaption", "hero-evidence-head",
+        levelTag("bench"),
+        element("span", "hero-evidence-title", evidenceMeta.title)),
+      frame,
+      stats,
+      element("p", "hero-evidence-note", evidenceMeta.note),
+    );
+  }
+
+  function renderCases(cases, gallery, openImage) {
+    const cards = cases.map(({ code, title, problem, analysis, fix, results, galleryIndex }) => {
+      const steps = element(
+        "dl",
+        "case-steps",
+        ...[["问题", problem], ["分析", analysis], ["做法", fix]].map(([label, text]) =>
+          element("div", "case-step", element("dt", "", label), element("dd", "", text))),
+      );
+
+      const resultRow = element(
+        "dl",
+        "case-results",
+        ...results.map(({ value, label }) =>
+          element("div", "", element("dd", "mono", value), element("dt", "", label))),
+      );
+
+      const head = element("div", "case-head",
+        element("span", "case-code mono", code),
+        levelTag("bench"));
+
+      const card = element("article", "bento-card case-card reveal",
+        head,
+        element("h3", "case-title", title),
+        steps,
+        resultRow);
+
+      const item = gallery[galleryIndex];
+      if (item) {
+        const viewBtn = button("", "case-figure-btn", () => openImage(item, viewBtn));
+        viewBtn.setAttribute("aria-haspopup", "dialog");
+        viewBtn.append(svgIcon("expand", 14), element("span", "", `看图：${item.title}`));
+        card.append(viewBtn);
+      }
+      return card;
+    });
+
+    byId("cases-content").replaceChildren(element("div", "case-grid", ...cards));
+  }
+
   function renderHeroAndKpis() {
     const { meta, overview, contact } = profile;
     byId("brand-name").textContent = meta.handle;
-    byId("doc-code").textContent = meta.docCode;
     byId("handle").textContent = meta.handle;
     byId("role").textContent = meta.role;
     byId("tagline").textContent = meta.tagline;
@@ -162,26 +243,19 @@
       ...overview.paragraphs.map((text) => element("p", "", text)),
     );
 
-    const kpiMeta = [
-      { tone: "teal", icon: "activity" },
-      { tone: "blue", icon: "check" },
-      { tone: "teal", icon: "cpu" },
-      { tone: "green", icon: "compass" },
-    ];
+    if (Array.isArray(overview.chips)) {
+      byId("hero-chips").replaceChildren(...overview.chips.map((chip) => element("li", "", chip)));
+    }
 
     byId("kpi-grid").replaceChildren(
-      ...overview.kpis.map(({ value, label, note }, idx) => {
-        const metaStyle = kpiMeta[idx % kpiMeta.length];
-        return element(
-          "li",
-          "bento-card kpi-tile reveal",
-          element("div", "kpi-top",
-            element("span", `kpi-icon ${metaStyle.tone}`, svgIcon(metaStyle.icon, 16)),
-            element("span", "kpi-note mono", note)),
-          element("span", "kpi-value mono", value),
-          element("span", "kpi-label", label),
-        );
-      }),
+      ...overview.kpis.map(({ value, label, note, level }) => element(
+        "li",
+        "bento-card kpi-tile reveal",
+        element("span", "kpi-label", label),
+        element("span", "kpi-value mono", value),
+        element("span", "kpi-note", note),
+        levelTag(level || "bench"),
+      )),
     );
   }
 
@@ -234,13 +308,13 @@
         element("div", "card-head",
           element("div", "card-title-wrap",
             element("span", "kpi-icon teal", svgIcon("cpu", 16)),
-            element("h3", "", "硬件平台规格"))),
+            element("h3", "", "硬件"))),
         hardwareList),
       element("div", "bento-card detail-card reveal",
         element("div", "card-head",
           element("div", "card-title-wrap",
             element("span", "kpi-icon blue", svgIcon("layers", 16)),
-            element("h3", "", "固件五层解耦架构"))),
+            element("h3", "", "固件分层"))),
         layerList),
     );
 
@@ -305,7 +379,7 @@
         element("div", "roadmap-progress-meta",
           element("span", "kpi-icon green", svgIcon("check", 16)),
           element("h3", "", "开发路线图"),
-          element("span", "badge done mono", `${doneCount}/${totalCount} 里程碑已验收`)),
+          element("span", "badge done mono", `${doneCount}/${totalCount} 已完成`)),
         filterGroup),
       element("div", "progress-track", progressFill),
       roadmapList,
@@ -326,15 +400,15 @@
     const table = element(
       "table",
       "bench-table",
-      element("thead", "", element("tr", "", ...["测试项目", "设计目标", "台架实测结果"].map((label) => {
+      element("thead", "", element("tr", "", ...["测试项", "结果", "证据"].map((label) => {
         const th = element("th", "", label);
         th.scope = "col";
         return th;
       }))),
-      element("tbody", "", ...benchTable.map(([name, target, result]) => {
+      element("tbody", "", ...benchTable.map(([name, result, level]) => {
         const th = element("th", "", name);
         th.scope = "row";
-        return element("tr", "", th, element("td", "", target), element("td", "", result));
+        return element("tr", "", th, element("td", "", result), element("td", "", levelTag(level)));
       })),
     );
 
@@ -347,8 +421,8 @@
       "div",
       "bento-card table-card reveal",
       element("div", "table-header",
-        element("h3", "", "台架实测验收矩阵 · M1–M2"),
-        element("span", "badge done mono", `${benchTable.length} 项指标实测核验`)),
+        element("h3", "", "测试结果一览（M1～M4.1）"),
+        link("完整测试日志 ↗", profile.flagship.docLinks.find((d) => d.label === "测试日志")?.url || profile.flagship.repoUrl, "table-link")),
       tableWrap,
     );
 
@@ -364,7 +438,7 @@
       element("div", "card-head",
         element("div", "card-title-wrap",
           element("span", "kpi-icon amber", svgIcon("alert", 16)),
-          element("h3", "", "已知工程边界与 M3.0 待收口项"))),
+          element("h3", "", "已知问题和未完成的部分"))),
       element("ul", "boundaries-list", ...knownBoundaries.map((text) => element("li", "", text))),
     );
 
@@ -452,7 +526,7 @@
     const copyCol = element(
       "div",
       "contact-copy",
-      element("h3", "", "寻找嵌入式软件 / 电机控制工程岗位"),
+      element("h3", "", profile.contact.title || "在找嵌入式软件或电机控制岗位"),
       element("p", "", note),
     );
     if (location) {
@@ -572,156 +646,7 @@
     window.addEventListener("scroll", mark, { passive: true });
   }
 
-  function scopeRenderer(canvas, context) {
-    const cycle = 2 * Math.PI;
-    let channels;
-    let grid;
-    let axis;
-    let width = 0;
-    let height = 0;
-
-    function resize() {
-      width = canvas.clientWidth || 300;
-      height = canvas.clientHeight || 188;
-      const pixelRatio = window.devicePixelRatio || 1;
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round(height * pixelRatio);
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      const colors = getComputedStyle(canvas);
-      channels = ["--ch-a", "--ch-b", "--ch-c"].map((name) => colors.getPropertyValue(name).trim());
-      grid = colors.getPropertyValue("--scope-grid").trim();
-      axis = colors.getPropertyValue("--scope-axis").trim();
-    }
-
-    function draw(angle, sineMode) {
-      if (width <= 0 || height <= 0) return;
-      context.clearRect(0, 0, width, height);
-      const left = 12.5;
-      const top = 12.5;
-      const plotWidth = width - 25;
-      const plotHeight = height - 25;
-      if (plotWidth <= 0 || plotHeight <= 0) return;
-
-      context.lineWidth = 1;
-      context.strokeStyle = grid;
-      context.beginPath();
-      for (let i = 0; i <= 12; i += 1) {
-        const x = left + (i * plotWidth) / 12;
-        context.moveTo(x, top);
-        context.lineTo(x, top + plotHeight);
-      }
-      for (let i = 0; i <= 6; i += 1) {
-        const y = top + (i * plotHeight) / 6;
-        context.moveTo(left, y);
-        context.lineTo(left + plotWidth, y);
-      }
-      context.stroke();
-
-      const middle = top + plotHeight / 2;
-      context.strokeStyle = axis;
-      context.beginPath();
-      context.moveTo(left, middle);
-      context.lineTo(left + plotWidth, middle);
-      context.stroke();
-
-      const traces = channels.map(() => new Path2D());
-      for (let i = 0; i <= 192; i += 1) {
-        const theta = angle + (cycle * i) / 192;
-        const phase = [Math.sin(theta), Math.sin(theta - cycle / 3), Math.sin(theta + cycle / 3)];
-        const zero = -0.5 * (Math.max(...phase) + Math.min(...phase));
-        phase.forEach((voltage, channel) => {
-          const duty = 0.5 + 0.5 * 0.92 * (voltage + zero);
-          const level = sineMode ? 0.5 + 0.42 * voltage : duty;
-          const x = left + (plotWidth * i) / 192;
-          const y = top + plotHeight * (1 - level);
-          if (i === 0) traces[channel].moveTo(x, y);
-          else traces[channel].lineTo(x, y);
-        });
-      }
-
-      context.lineWidth = 1.9;
-      traces.forEach((trace, channel) => {
-        context.strokeStyle = channels[channel];
-        context.stroke(trace);
-      });
-    }
-
-    return { draw, resize };
-  }
-
-  function setupScope() {
-    const canvas = byId("scope-canvas");
-    const context = canvas?.getContext("2d");
-    if (!context) return () => {};
-
-    const { draw, resize } = scopeRenderer(canvas, context);
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const modeBtn = byId("scope-mode");
-    const runBtn = byId("scope-run");
-    const indicator = byId("scope-indicator");
-    const angleDisplay = byId("scope-angle");
-    let sineMode = false;
-    let wantsAnimation = true;
-    let angle = 0;
-    let frame = 0;
-    let previousTime;
-
-    function redraw() {
-      draw(angle, sineMode);
-      angleDisplay.textContent = String(Math.floor((angle * 180) / Math.PI)).padStart(3, "0");
-    }
-
-    function animate(time) {
-      if (previousTime !== undefined) {
-        angle = (angle + (time - previousTime) * 0.00055) % (2 * Math.PI);
-      }
-      previousTime = time;
-      redraw();
-      frame = requestAnimationFrame(animate);
-    }
-
-    function updateRun() {
-      cancelAnimationFrame(frame);
-      previousTime = undefined;
-      const running = wantsAnimation && !reducedMotion.matches && !document.hidden;
-      runBtn.disabled = reducedMotion.matches;
-      runBtn.textContent = indicator.textContent = running ? "RUN" : "HOLD";
-      runBtn.setAttribute("aria-pressed", String(running));
-      indicator.classList.toggle("running", running);
-      if (running) frame = requestAnimationFrame(animate);
-      else redraw();
-    }
-
-    const refresh = () => {
-      resize();
-      redraw();
-    };
-
-    modeBtn.addEventListener("click", () => {
-      sineMode = !sineMode;
-      modeBtn.textContent = sineMode ? "3Φ" : "SVPWM";
-      modeBtn.setAttribute("aria-pressed", String(sineMode));
-      byId("scope-channels").querySelectorAll("span").forEach((channel, idx) => {
-        channel.textContent = (sineMode ? "I" : "T") + "abc"[idx];
-      });
-      canvas.setAttribute("aria-label", sineMode ? "Ia、Ib、Ic 三相正弦模拟波形" : "Ta、Tb、Tc 三相 SVPWM 占空比模拟波形");
-      redraw();
-    });
-
-    runBtn.addEventListener("click", () => {
-      wantsAnimation = !wantsAnimation;
-      updateRun();
-    });
-    document.addEventListener("visibilitychange", updateRun);
-    reducedMotion.addEventListener("change", updateRun);
-    new ResizeObserver(refresh).observe(canvas);
-    window.addEventListener("resize", refresh);
-    refresh();
-    updateRun();
-    return refresh;
-  }
-
-  function setupTheme(refreshScope) {
+  function setupTheme() {
     const root = document.documentElement;
     const control = byId("theme-button");
     const label = byId("theme-label");
@@ -738,7 +663,6 @@
     control.addEventListener("click", () => {
       root.dataset.theme = root.dataset.theme === "scope" ? "paper" : "scope";
       sync();
-      refreshScope();
       try {
         localStorage.setItem("liucoder317-theme", root.dataset.theme);
       } catch (error) {
@@ -781,9 +705,10 @@
 
   const kickerSuffix = {
     overview: "OVERVIEW",
-    flagship: "FLAGSHIP",
-    evidence: "BENCH EVIDENCE",
-    stack: "STACK & LAB",
+    cases: "CASES",
+    flagship: "PROJECT",
+    evidence: "EVIDENCE",
+    stack: "STACK",
     projects: "PROJECTS",
     contact: "CONTACT",
   };
@@ -799,13 +724,15 @@
 
   const openImage = setupLightbox([profile.flagship.architectureImage, ...profile.evidence.gallery]);
   renderHeroAndKpis();
+  renderHeroEvidence(profile.overview.heroEvidence, profile.evidence.gallery, openImage);
+  renderCases(profile.cases, profile.evidence.gallery, openImage);
   renderFlagship(profile.flagship, openImage);
   renderEvidence(profile.evidence, openImage);
   renderStack(profile.stack);
   if (hasMoreProjects) renderProjects(profile.moreProjects);
   renderContact(profile.contact);
 
-  setupTheme(setupScope());
+  setupTheme();
   setupNavigation(visibleSections);
   setupReveal();
 })();

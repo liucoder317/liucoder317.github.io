@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="liucoder317 的嵌入式软件与电机控制个人主页，涵盖 STM32G431、纯 C 手写 FOC、经典 CAN 与 24 V PMSM 台架实测证据。">
-  <title>liucoder317 · 嵌入式与电机控制工程作品集</title>
+  <meta name="description" content="liucoder317 的电机控制作品集：STM32G431 纯 C 手写 FOC 伺服驱动，电流环带宽 604 Hz 台架实测，附调试案例与测试日志。">
+  <title>liucoder317 · 电机控制作品集</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232E7479'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>
     try {
@@ -15,9 +15,9 @@
       if (error.name !== "SecurityError") throw error;
     }
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261209-1">
-  <script defer src="assets/js/profile-data.js?v=20261209-1"></script>
-  <script defer src="assets/js/main.js?v=20261209-1"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261211-1">
+  <script defer src="assets/js/profile-data.js?v=20261211-1"></script>
+  <script defer src="assets/js/main.js?v=20261211-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -62,34 +62,32 @@
         <!-- Primary Identity Bento Card -->
         <article class="bento-card hero-identity reveal">
           <div class="hero-meta-row">
-            <span class="status-pill" id="availability">寻找嵌入式软件 / 电机控制机会</span>
-            <span class="doc-pill mono" id="doc-code">DOC // LIUCODER317-REV.26</span>
+            <span class="status-pill" id="availability">求职中：嵌入式软件 · 电机控制</span>
           </div>
 
           <h1 class="hero-title" id="handle">liucoder317</h1>
-          <p class="hero-role" id="role">Embedded &amp; Motor Control Engineer</p>
-          <p class="hero-tagline" id="tagline">专注 STM32 底层驱动、纯 C 手写 FOC 伺服控制与经典 CAN 通信，用硬件实测数据验证每一行控制代码。</p>
+          <p class="hero-role" id="role">电机控制 / 嵌入式软件工程师</p>
+          <p class="hero-tagline" id="tagline">从零手写 STM32 单关节 FOC 伺服驱动。电流环已在 24 V 永磁同步电机上完成实测验收，目前在做速度环。</p>
 
           <div class="hero-prose" id="overview-copy">
-            <p>在 STM32G4 / F4 / F1 上开发分层 C 固件，使用 GCC 主机单测与 24 V 永磁同步电机（PMSM）台架验证纯 C FOC。</p>
+            <p>不用 MCSDK。FOC 算法、保护状态机和 CAN 协议库都用纯 C 编写。</p>
           </div>
 
-          <ul class="hero-chips mono" aria-label="核心技术标签">
-            <li>STM32G4 / F4 / F1</li>
-            <li>Pure-C FOC</li>
+          <ul class="hero-chips mono" id="hero-chips" aria-label="核心技术标签">
+            <li>STM32G431</li>
+            <li>纯 C FOC</li>
             <li>Classic CAN</li>
-            <li>Zero-MCSDK</li>
           </ul>
 
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#flagship">
-              <span>查看 FOC 核心项目</span>
+            <a class="btn btn-primary" href="#cases">
+              <span>看调试案例</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
               </svg>
             </a>
             <a class="btn btn-secondary" href="#evidence">
-              <span>实测数据与波形</span>
+              <span>实测数据</span>
             </a>
             <a class="btn btn-ghost" id="hero-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">
               <span>github.com/liucoder317</span>
@@ -100,43 +98,13 @@
           </div>
         </article>
 
-        <!-- Interactive FOC Signal Monitor Bento Tile -->
-        <figure class="bento-card scope-card reveal" id="scope">
-          <figcaption class="scope-head">
-            <div class="scope-title-group">
-              <span class="scope-badge-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M2 12h4l3-7 5 14 3-7h5"/>
-                </svg>
-              </span>
-              <div>
-                <span class="scope-title mono">FOC SIGNAL MONITOR</span>
-                <span class="scope-sub mono">7-Seg SVPWM / 3Φ Sim</span>
-              </div>
-            </div>
-            <span class="scope-state mono" id="scope-indicator">RUN</span>
+        <!-- Real bench evidence (Bode plot) -->
+        <figure class="bento-card hero-evidence reveal" id="hero-evidence">
+          <figcaption class="hero-evidence-head">
+            <span class="level-tag bench">台架实测</span>
+            <span class="hero-evidence-title">电流环伯德图：实测与模型对比</span>
           </figcaption>
-
-          <div class="scope-viewport">
-            <canvas id="scope-canvas" role="img" aria-label="Ta、Tb、Tc 三相 SVPWM 占空比模拟波形" width="600" height="320">FOC 三相模拟波形</canvas>
-          </div>
-
-          <div class="scope-footer">
-            <div class="scope-telemetry mono">
-              <div class="scope-channels" id="scope-channels">
-                <span>Ta</span><span>Tb</span><span>Tc</span>
-              </div>
-              <div class="scope-freq">
-                <span>f<sub>pwm</sub> 20 kHz</span>
-                <span class="sep">·</span>
-                <span>θ<sub>e</sub> <strong id="scope-angle">000</strong>°</span>
-              </div>
-            </div>
-            <div class="scope-controls">
-              <button class="scope-btn mono" id="scope-mode" type="button" aria-label="切换三相正弦模式" aria-pressed="false">SVPWM</button>
-              <button class="scope-btn mono" id="scope-run" type="button" aria-label="暂停或运行波形动画" aria-pressed="true">RUN</button>
-            </div>
-          </div>
+          <img src="assets/images/foc/m3_current_bode.svg" alt="电流环闭环伯德图，实测曲线与离散模型基本重合">
         </figure>
       </div>
 
@@ -144,11 +112,21 @@
       <ul class="kpi-bento" id="kpi-grid" aria-label="核心实测指标"></ul>
     </section>
 
+    <!-- Section 02: Debugging case studies -->
+    <section class="section" id="cases" aria-labelledby="cases-title">
+      <div class="section-head">
+        <span class="section-kicker mono" id="cases-code">02 // CASES</span>
+        <h2 class="section-title" id="cases-title">调试案例</h2>
+        <p class="section-lead">三个在台架上遇到并解决的问题，每个都有前后对比数据。</p>
+      </div>
+      <div id="cases-content"></div>
+    </section>
+
     <!-- Section 02: Flagship Project Case Study -->
     <section class="section" id="flagship" aria-labelledby="flagship-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="flagship-code">02 // FLAGSHIP</span>
-        <h2 class="section-title" id="flagship-title">核心项目 · FOC</h2>
+        <span class="section-kicker mono" id="flagship-code">03 // PROJECT</span>
+        <h2 class="section-title" id="flagship-title">项目：单关节 FOC 伺服驱动器</h2>
       </div>
       <div id="flagship-content">
         <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 是基于 STM32G431CBU6 的单关节 FOC 伺服驱动器。</p>
@@ -158,19 +136,20 @@
     <!-- Section 03: Measured Bench Evidence & Waveforms -->
     <section class="section" id="evidence" aria-labelledby="evidence-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="evidence-code">03 // BENCH EVIDENCE</span>
-        <h2 class="section-title" id="evidence-title">实测证据与波形</h2>
+        <span class="section-kicker mono" id="evidence-code">04 // EVIDENCE</span>
+        <h2 class="section-title" id="evidence-title">实测数据</h2>
+        <p class="section-lead">每一项都标了证据来源：台架实测，或只在电脑上做了单元测试。</p>
       </div>
       <div id="evidence-content">
-        <p>已核验 20 kHz 中心对齐互补 PWM、500 ns 死区与 24 V 带电机 VF 开环正反转。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
+        <p>电流环带宽 604 Hz，1 A 阶跃超调 3.5%，快环耗时 8.0 µs，均为 24 V 台架实测。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
       </div>
     </section>
 
     <!-- Section 04: Tech Stack & Lab Bench -->
     <section class="section" id="stack" aria-labelledby="stack-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="stack-code">04 // STACK &amp; LAB</span>
-        <h2 class="section-title" id="stack-title">技术栈与实验台</h2>
+        <span class="section-kicker mono" id="stack-code">05 // STACK</span>
+        <h2 class="section-title" id="stack-title">技术栈与工具</h2>
       </div>
       <div id="stack-content">
         <p>C · STM32G4 / F4 / F1 · TIM1 · ADC · Classic CAN · GCC</p>
@@ -189,8 +168,8 @@
     <!-- Section 06 (Renumbered dynamically to 05 when projects hidden): Contact -->
     <section class="section" id="contact" aria-labelledby="contact-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="contact-code">05 // CONTACT</span>
-        <h2 class="section-title" id="contact-title">联系与链接</h2>
+        <span class="section-kicker mono" id="contact-code">06 // CONTACT</span>
+        <h2 class="section-title" id="contact-title">联系</h2>
       </div>
       <div id="contact-content">
         <p>欢迎通过 <a href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">GitHub 主页</a>或项目仓库交流。</p>
@@ -199,7 +178,7 @@
 
     <noscript>
       <div class="bento-card noscript-card">
-        <p>启用 JavaScript 后可查看交互式 SVPWM 示波器、路线图筛选与台架实测图灯箱。</p>
+        <p>启用 JavaScript 后可查看调试案例、实测数据表和大图。完整记录见 <a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md">测试日志</a>。</p>
       </div>
     </noscript>
 
