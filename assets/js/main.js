@@ -156,8 +156,8 @@
     if (!host || !item) return;
 
     const image = element("img");
-    image.src = item.src;
-    image.alt = item.alt;
+    image.src = evidenceMeta.preview || item.src;
+    image.alt = evidenceMeta.preview ? evidenceMeta.title : item.alt;
 
     const frame = element("button", "hero-evidence-frame", image,
       element("span", "expand-pill mono", svgIcon("expand", 13), element("span", "", "放大")));
@@ -421,7 +421,7 @@
       "div",
       "bento-card table-card reveal",
       element("div", "table-header",
-        element("h3", "", "测试结果一览（M1～M4.1）"),
+        element("h3", "", "测试结果一览"),
         link("完整测试日志 ↗", profile.flagship.docLinks.find((d) => d.label === "测试日志")?.url || profile.flagship.repoUrl, "table-link")),
       tableWrap,
     );

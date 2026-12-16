@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="liucoder317 的电机控制作品集：STM32G431 纯 C 手写 FOC 伺服驱动，电流环带宽 604 Hz 台架实测，附调试案例与测试日志。">
+  <meta name="description" content="liucoder317 的电机控制作品集。STM32G431 纯 C FOC，锁轴电流环带宽 604.2 Hz，24 V 裸轴 500 rpm 速度阶跃超调 7.33%。附实测波形、原始数据与调试记录。">
   <title>liucoder317 · 电机控制作品集</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232E7479'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>
@@ -15,9 +15,9 @@
       if (error.name !== "SecurityError") throw error;
     }
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261211-1">
-  <script defer src="assets/js/profile-data.js?v=20261211-1"></script>
-  <script defer src="assets/js/main.js?v=20261211-1"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=317c30b">
+  <script defer src="assets/js/profile-data.js?v=317c30b"></script>
+  <script defer src="assets/js/main.js?v=317c30b"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -67,10 +67,10 @@
 
           <h1 class="hero-title" id="handle">liucoder317</h1>
           <p class="hero-role" id="role">电机控制 / 嵌入式软件工程师</p>
-          <p class="hero-tagline" id="tagline">从零手写 STM32 单关节 FOC 伺服驱动。电流环已在 24 V 永磁同步电机上完成实测验收，目前在做速度环。</p>
+          <p class="hero-tagline" id="tagline">我用 STM32G431 和纯 C 编写单关节 FOC 伺服驱动器。20 kHz 电流环和 1 kHz 速度环均已通过台架验证。</p>
 
           <div class="hero-prose" id="overview-copy">
-            <p>不用 MCSDK。FOC 算法、保护状态机和 CAN 协议库都用纯 C 编写。</p>
+            <p>24 V 裸轴从 0 加速到 500 rpm，速度超调 7.33%。位置环与经典 CAN 正在集成。</p>
           </div>
 
           <ul class="hero-chips mono" id="hero-chips" aria-label="核心技术标签">
@@ -98,13 +98,13 @@
           </div>
         </article>
 
-        <!-- Real bench evidence (Bode plot) -->
+        <!-- Bare-shaft speed response -->
         <figure class="bento-card hero-evidence reveal" id="hero-evidence">
           <figcaption class="hero-evidence-head">
             <span class="level-tag bench">台架实测</span>
-            <span class="hero-evidence-title">电流环伯德图：实测与模型对比</span>
+            <span class="hero-evidence-title">速度阶跃 · 0 → 500 rpm</span>
           </figcaption>
-          <img src="assets/images/foc/m3_current_bode.svg" alt="电流环闭环伯德图，实测曲线与离散模型基本重合">
+          <img src="assets/images/foc/speed-response.svg" alt="24 V 裸轴速度阶跃，实测转速峰值约 537 rpm，超调 7.33%">
         </figure>
       </div>
 
@@ -117,7 +117,7 @@
       <div class="section-head">
         <span class="section-kicker mono" id="cases-code">02 // CASES</span>
         <h2 class="section-title" id="cases-title">调试案例</h2>
-        <p class="section-lead">三个在台架上遇到并解决的问题，每个都有前后对比数据。</p>
+        <p class="section-lead">从电流过零自激、控制链超时到片内扫频，记录问题定位、改动和复测结果。</p>
       </div>
       <div id="cases-content"></div>
     </section>
@@ -141,7 +141,7 @@
         <p class="section-lead">每一项都标了证据来源：台架实测，或只在电脑上做了单元测试。</p>
       </div>
       <div id="evidence-content">
-        <p>电流环带宽 604 Hz，1 A 阶跃超调 3.5%，快环耗时 8.0 µs，均为 24 V 台架实测。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
+        <p>锁轴电流环带宽 604.2 Hz，+1 A 阶跃超调 3.47%。24 V 裸轴 500 rpm 速度阶跃超调 7.33%。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
       </div>
     </section>
 
@@ -192,7 +192,7 @@
     <div class="lightbox-panel">
       <header class="lightbox-header">
         <div class="lightbox-heading">
-          <span class="lightbox-counter mono" id="lightbox-index" aria-live="polite">1 / 5</span>
+          <span class="lightbox-counter mono" id="lightbox-index" aria-live="polite">1 / 8</span>
           <h2 class="mono" id="lightbox-title"></h2>
         </div>
         <button class="icon-btn" id="lightbox-close" type="button" autofocus aria-label="关闭大图预览">
