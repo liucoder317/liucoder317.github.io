@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="liucoder317 的电机控制作品集。STM32G431 纯 C FOC，锁轴电流环带宽 604.2 Hz，24 V 裸轴 500 rpm 速度阶跃超调 7.33%。附实测波形、原始数据与调试记录。">
-  <title>liucoder317 · 电机控制作品集</title>
+  <meta name="description" content="liucoder317 的电机驱动与运动控制作品集（社招 · 深圳）。STM32G431 纯 C 三环 FOC 与经典 CAN 500 kbps 实测通过，20 轮往返误差 ≤ 0.010 rad；配套 STM32G0B1 FreeRTOS 多轴 CAN 中枢验证中。">
+  <title>liucoder317 · 电机驱动与运动控制作品集</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232E7479'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>
     try {
@@ -15,9 +15,9 @@
       if (error.name !== "SecurityError") throw error;
     }
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=317c30b">
-  <script defer src="assets/js/profile-data.js?v=317c30b"></script>
-  <script defer src="assets/js/main.js?v=317c30b"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261217">
+  <script defer src="assets/js/profile-data.js?v=20261217"></script>
+  <script defer src="assets/js/main.js?v=20261217"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -31,7 +31,7 @@
           </svg>
         </span>
         <span class="brand-name mono" id="brand-name">liucoder317</span>
-        <span class="brand-tag mono">STM32 · FOC</span>
+        <span class="brand-tag mono">FOC · CAN · RTOS</span>
       </a>
 
       <nav class="topbar-nav" data-nav aria-label="主导航"></nav>
@@ -62,15 +62,15 @@
         <!-- Primary Identity Bento Card -->
         <article class="bento-card hero-identity reveal">
           <div class="hero-meta-row">
-            <span class="status-pill" id="availability">求职中：嵌入式软件 · 电机控制</span>
+            <span class="status-pill" id="availability">社招 · 深圳 · 电机驱动 FOC / 关节伺服 / 具身底层运控</span>
           </div>
 
           <h1 class="hero-title" id="handle">liucoder317</h1>
           <p class="hero-role" id="role">电机控制 / 嵌入式软件工程师</p>
-          <p class="hero-tagline" id="tagline">我用 STM32G431 和纯 C 编写单关节 FOC 伺服驱动器。20 kHz 电流环和 1 kHz 速度环均已通过台架验证。</p>
+          <p class="hero-tagline" id="tagline">在 STM32G431 上用纯 C 实现单关节 FOC 三环控制与经典 CAN 500 kbps 通信，24 V 裸轴全项实测通过；配套搭建基于 FreeRTOS 的多轴 CAN 运动控制中枢。</p>
 
           <div class="hero-prose" id="overview-copy">
-            <p>24 V 裸轴从 0 加速到 500 rpm，速度超调 7.33%。位置环与经典 CAN 正在集成。</p>
+            <p>20 kHz 电流环、1 kHz 速度/位置串级闭环与 500 kbps 经典 CAN 已完成 24 V 裸轴台架验收，连续 20 轮往返定位最大误差 0.008～0.010 rad、0 丢帧。</p>
           </div>
 
           <ul class="hero-chips mono" id="hero-chips" aria-label="核心技术标签">
@@ -98,77 +98,81 @@
           </div>
         </article>
 
-        <!-- Bare-shaft speed response -->
+        <!-- M5 20-cycle CAN repeat accuracy -->
         <figure class="bento-card hero-evidence reveal" id="hero-evidence">
           <figcaption class="hero-evidence-head">
             <span class="level-tag bench">台架实测</span>
-            <span class="hero-evidence-title">速度阶跃 · 0 → 500 rpm</span>
+            <span class="hero-evidence-title">经典 CAN 500 kbps · 20 轮往返定位误差</span>
           </figcaption>
-          <img src="assets/images/foc/speed-response.svg" alt="24 V 裸轴速度阶跃，实测转速峰值约 537 rpm，超调 7.33%">
+          <img src="assets/images/foc/m5_pos_repeat_20cycles.svg" alt="M5 经典 CAN 500 kbps 0 到 +12.566 rad 连续 20 轮往返定位误差，最大绝对误差 0.010 rad">
         </figure>
       </div>
 
       <!-- 4 Verified Bench KPI Bento Tiles -->
       <ul class="kpi-bento" id="kpi-grid" aria-label="核心实测指标"></ul>
+
+      <!-- 30-second Reviewer Quick Brief Strip -->
+      <section class="bento-card interview-strip reveal" id="interview-strip" aria-label="30 秒面试官速览"></section>
     </section>
 
     <!-- Section 02: Debugging case studies -->
     <section class="section" id="cases" aria-labelledby="cases-title">
       <div class="section-head">
         <span class="section-kicker mono" id="cases-code">02 // CASES</span>
-        <h2 class="section-title" id="cases-title">调试案例</h2>
-        <p class="section-lead">从电流过零自激、控制链超时到片内扫频，记录问题定位、改动和复测结果。</p>
+        <h2 class="section-title" id="cases-title">四个实机调试案例</h2>
+        <p class="section-lead">覆盖功率级死区、硬实时 CCMRAM、机电齿槽/极限环整定与 FDCAN 并发安全，均按“问题 → 根因 → 改法 → 复测”记录。</p>
       </div>
       <div id="cases-content"></div>
     </section>
 
-    <!-- Section 02: Flagship Project Case Study -->
+    <!-- Section 03: Flagship Project Case Study -->
     <section class="section" id="flagship" aria-labelledby="flagship-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="flagship-code">03 // PROJECT</span>
-        <h2 class="section-title" id="flagship-title">项目：单关节 FOC 伺服驱动器</h2>
+        <span class="section-kicker mono" id="flagship-code">03 // PROJECT 01</span>
+        <h2 class="section-title" id="flagship-title">项目一：单关节 FOC 伺服驱动器</h2>
       </div>
       <div id="flagship-content">
-        <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 是基于 STM32G431CBU6 的单关节 FOC 伺服驱动器。</p>
+        <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 是基于 STM32G431CBU6 的纯 C 单关节 FOC 伺服驱动器。</p>
       </div>
     </section>
 
-    <!-- Section 03: Measured Bench Evidence & Waveforms -->
-    <section class="section" id="evidence" aria-labelledby="evidence-title">
-      <div class="section-head">
-        <span class="section-kicker mono" id="evidence-code">04 // EVIDENCE</span>
-        <h2 class="section-title" id="evidence-title">实测数据</h2>
-        <p class="section-lead">每一项都标了证据来源：台架实测，或只在电脑上做了单元测试。</p>
-      </div>
-      <div id="evidence-content">
-        <p>锁轴电流环带宽 604.2 Hz，+1 A 阶跃超调 3.47%。24 V 裸轴 500 rpm 速度阶跃超调 7.33%。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
-      </div>
-    </section>
-
-    <!-- Section 04: Tech Stack & Lab Bench -->
-    <section class="section" id="stack" aria-labelledby="stack-title">
-      <div class="section-head">
-        <span class="section-kicker mono" id="stack-code">05 // STACK</span>
-        <h2 class="section-title" id="stack-title">技术栈与工具</h2>
-      </div>
-      <div id="stack-content">
-        <p>C · STM32G4 / F4 / F1 · TIM1 · ADC · Classic CAN · GCC</p>
-      </div>
-    </section>
-
-    <!-- Section 05: Optional More Embedded Projects (Auto-hidden when empty) -->
+    <!-- Section 04: Multi-Axis CAN Motion Hub (Companion Project 02) -->
     <section class="section" id="projects" aria-labelledby="projects-title" hidden>
       <div class="section-head">
-        <span class="section-kicker mono" id="projects-code">05 // PROJECTS</span>
-        <h2 class="section-title" id="projects-title">更多项目</h2>
+        <span class="section-kicker mono" id="projects-code">04 // PROJECT 02</span>
+        <h2 class="section-title" id="projects-title">项目二：多轴 CAN 运动控制中枢</h2>
+        <p class="section-lead">与 foc-joint-servo 共享纯 C 协议库，聚焦 FreeRTOS 多轴调度、高负载急停延迟分布与跨异构节点故障注入。</p>
       </div>
       <div id="projects-content"></div>
     </section>
 
-    <!-- Section 06 (Renumbered dynamically to 05 when projects hidden): Contact -->
+    <!-- Section 05: Measured Bench Evidence & Waveforms -->
+    <section class="section" id="evidence" aria-labelledby="evidence-title">
+      <div class="section-head">
+        <span class="section-kicker mono" id="evidence-code">05 // EVIDENCE</span>
+        <h2 class="section-title" id="evidence-title">实测数据与验证边界</h2>
+        <p class="section-lead">每项数据均标明来源等级（台架实测 / 主机单测 / 计划），并在底部如实列出已知边界。</p>
+      </div>
+      <div id="evidence-content">
+        <p>锁轴电流环带宽 604.2 Hz，24 V 裸轴 20 轮 CAN 往返误差 ≤ 0.010 rad。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
+      </div>
+    </section>
+
+    <!-- Section 06: Tech Stack & Lab Bench -->
+    <section class="section" id="stack" aria-labelledby="stack-title">
+      <div class="section-head">
+        <span class="section-kicker mono" id="stack-code">06 // STACK</span>
+        <h2 class="section-title" id="stack-title">技术栈与验证工具</h2>
+      </div>
+      <div id="stack-content">
+        <p>C11 · STM32G4 / G0 / F4 · FreeRTOS · TIM1 · ADC · Classic CAN · GCC · Cppcheck</p>
+      </div>
+    </section>
+
+    <!-- Section 07: Contact -->
     <section class="section" id="contact" aria-labelledby="contact-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="contact-code">06 // CONTACT</span>
+        <span class="section-kicker mono" id="contact-code">07 // CONTACT</span>
         <h2 class="section-title" id="contact-title">联系</h2>
       </div>
       <div id="contact-content">

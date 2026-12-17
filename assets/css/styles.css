@@ -755,11 +755,81 @@ button { color: inherit; font: inherit; background: none; border: 0; padding: 0;
 }
 
 /* ==========================================================================
-   Debugging cases
+   30-second Reviewer Quick Brief Strip & Debugging Cases
    ========================================================================== */
+.interview-strip {
+  margin-top: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.interview-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.interview-strip-title {
+  font-size: 0.92rem;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.interview-strip-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.interview-strip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.interview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.interview-item:hover {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  transform: translateY(-1px);
+}
+
+.interview-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--teal-strong);
+}
+
+.interview-headline {
+  font-size: 0.88rem;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.interview-detail {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
 .case-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
 }
@@ -1368,17 +1438,69 @@ button { color: inherit; font: inherit; background: none; border: 0; padding: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+.project-grid.single {
+  grid-template-columns: minmax(0, 1fr);
+}
 
 .project-card {
-  padding: 22px;
+  padding: clamp(20px, 3vw, 28px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 18px;
 }
 .project-card:hover {
   border-color: var(--teal);
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+}
+
+.project-card-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) auto;
+  gap: 18px;
+  align-items: start;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.project-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.project-col {
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.project-col-title {
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  color: var(--teal-strong);
+  margin-bottom: 8px;
+}
+
+.project-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+}
+.project-bullets.planned li::marker {
+  color: var(--amber);
 }
 
 /* ==========================================================================
@@ -1583,11 +1705,14 @@ body:has(.lightbox[open]) {
   .bento-hero {
     grid-template-columns: minmax(0, 1fr);
   }
-  .kpi-bento {
+  .kpi-bento,
+  .interview-strip-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .flagship-banner,
-  .case-grid {
+  .case-grid,
+  .project-card-top,
+  .project-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -257,6 +257,32 @@
         levelTag(level || "bench"),
       )),
     );
+
+    const briefHost = byId("interview-strip");
+    if (briefHost && overview.quickBrief && Array.isArray(overview.quickBrief.items)) {
+      const head = element(
+        "div",
+        "interview-strip-head",
+        element("span", "interview-strip-title", overview.quickBrief.title),
+        element("span", "interview-strip-sub", overview.quickBrief.subtitle),
+      );
+      const list = element(
+        "div",
+        "interview-strip-grid",
+        ...overview.quickBrief.items.map(({ kicker, headline, detail, href }) => {
+          const item = href ? link("", href, "interview-item") : element("div", "interview-item");
+          item.append(
+            element("span", "interview-kicker mono", kicker),
+            element("strong", "interview-headline", headline),
+            element("span", "interview-detail", detail),
+          );
+          return item;
+        }),
+      );
+      briefHost.replaceChildren(head, list);
+    } else if (briefHost) {
+      briefHost.hidden = true;
+    }
   }
 
   function renderFlagship(project, openImage) {
@@ -476,23 +502,56 @@
   }
 
   function renderProjects(projects) {
-    const cards = projects.map(({ code, name, tag, status, repoUrl, summary }) => {
-      const action = link("", repoUrl, "btn btn-secondary");
-      action.append(element("span", "", "查看仓库"), svgIcon("arrow-up-right", 15));
-      return element(
+    const cards = projects.map(({ code, name, tag, status, statusTone, repoUrl, protocolUrl, summary, verified, planned }) => {
+      const actions = element("div", "project-actions");
+      const repoBtn = link("", repoUrl, "btn btn-primary");
+      repoBtn.append(element("span", "", "查看仓库"), svgIcon("arrow-up-right", 15));
+      actions.append(repoBtn);
+      if (protocolUrl) {
+        const protoBtn = link("", protocolUrl, "btn btn-secondary");
+        protoBtn.append(element("span", "", "共享 CAN 协议"), svgIcon("arrow-up-right", 15));
+        actions.append(protoBtn);
+      }
+
+      const columns = [];
+      if (Array.isArray(verified) && verified.length > 0) {
+        columns.push(element(
+          "div",
+          "project-col",
+          element("h4", "project-col-title mono", "已核实进展"),
+          element("ul", "project-bullets", ...verified.map((t) => element("li", "", t))),
+        ));
+      }
+      if (Array.isArray(planned) && planned.length > 0) {
+        columns.push(element(
+          "div",
+          "project-col",
+          element("h4", "project-col-title mono", "下一阶段台架验证目标"),
+          element("ul", "project-bullets planned", ...planned.map((t) => element("li", "", t))),
+        ));
+      }
+
+      const card = element(
         "article",
         "bento-card project-card reveal",
-        element("div", "badge-row",
-          element("span", "badge teal mono", code),
-          element("span", "badge done mono", status)),
-        element("h3", "project-name mono", link(name, repoUrl)),
-        element("p", "project-subtitle", tag),
-        element("p", "project-summary", summary),
-        action,
+        element("div", "project-card-top",
+          element("div", "",
+            element("div", "badge-row",
+              element("span", "badge teal mono", code),
+              element("span", `badge ${statusTone || "done"} mono`, status)),
+            element("h3", "project-name mono", link(name, repoUrl)),
+            element("p", "project-subtitle", tag),
+            element("p", "project-summary", summary)),
+          actions),
       );
+      if (columns.length > 0) {
+        card.append(element("div", "project-columns", ...columns));
+      }
+      return card;
     });
 
-    byId("projects-content").replaceChildren(element("div", "project-grid", ...cards));
+    const gridClass = projects.length === 1 ? "project-grid single" : "project-grid";
+    byId("projects-content").replaceChildren(element("div", gridClass, ...cards));
   }
 
   function renderContact({ githubUrl, githubLabel, email, location, note }) {
@@ -706,10 +765,10 @@
   const kickerSuffix = {
     overview: "OVERVIEW",
     cases: "CASES",
-    flagship: "PROJECT",
+    flagship: "PROJECT 01",
+    projects: "PROJECT 02",
     evidence: "EVIDENCE",
     stack: "STACK",
-    projects: "PROJECTS",
     contact: "CONTACT",
   };
 
