@@ -27,21 +27,21 @@ window.PROFILE_DATA = {
     // 首屏右侧的实测证据卡，图片取自 evidence.gallery 的第 galleryIndex 张。
     heroEvidence: {
       label: "台架实测",
-      title: "M5 经典 CAN · 20 轮往返定位误差",
-      preview: "assets/images/foc/m5_pos_repeat_20cycles.svg",
+      title: "电流环片内扫频伯德图（14 点实测）",
+      preview: "assets/images/foc/m3_current_bode.svg",
       galleryIndex: 0,
       stats: [
-        { value: "≤ 0.010 rad", label: "20 轮最大稳态误差" },
-        { value: "≤ 0.008 rad", label: "目标/零端极差" },
-        { value: "14.51 µs", label: "含 CAN 快环峰值" },
+        { value: "604.2 Hz", label: "闭环 -3 dB 带宽" },
+        { value: "83.9°", label: "最坏相位裕度" },
+        { value: "3.47%", label: "+1 A 阶跃超调" },
       ],
-      note: "24 V 裸轴 · 0 ↔ +12.566 rad @ 15 rad/s · 200 Hz 下发 0x401 / 上报 0x181 · 滚码不连续 0 次。",
+      note: "24 V 锁轴 · 50～2000 Hz 14 点片内 FRA 实测与离散 RL+PI 模型叠图，带宽实测 604.2 Hz（模型 640.9 Hz）。",
     },
     kpis: [
-      { value: "604.2 Hz", label: "锁轴电流环带宽", note: "14 点片内扫频，最坏相位裕度 83.9°", level: "bench" },
-      { value: "0.008 rad", label: "CAN 往返稳态误差", note: "20 轮实测 0.010 / 0.008 rad，极差 ≤ 0.008 rad", level: "bench" },
-      { value: "14.51 µs", label: "三环 + CAN 控制链峰值", note: "硬线 < 23.2 µs，超时 0 次，主栈 32.19%", level: "bench" },
-      { value: "121 / 121", label: "主机单测与静态门禁", note: "GCC 单测 + Cppcheck + AC6 0 Error", level: "host" },
+      { value: "604.2 Hz", label: "电流环闭环带宽", note: "14 点片内扫频 · 相位裕度 83.9°", level: "bench" },
+      { value: "3.47%", label: "+1 A 电流阶跃超调", note: "死区前馈从 12.58% 压降 · 上升 0.55 ms", level: "bench" },
+      { value: "14.51 µs", label: "三环 + CAN 快环峰值", note: "硬线 < 23.2 µs · 0 超时 · 主栈 32.19%", level: "bench" },
+      { value: "≤ 0.008 rad", label: "CAN 20 轮重复极差", note: "500 kbps / 200 Hz 0 丢帧 · 拔线 0 重启", level: "bench" },
     ],
     quickBrief: {
       title: "30 秒面试官速览",
@@ -100,7 +100,7 @@ window.PROFILE_DATA = {
         { value: "14.51 µs", label: "含 CAN 满载峰值" },
         { value: "0 次", label: "快环超时" },
       ],
-      galleryIndex: 1,
+      galleryIndex: 2,
     },
     {
       code: "03",
@@ -113,7 +113,7 @@ window.PROFILE_DATA = {
         { value: "≤ 0.008 rad", label: "两端重复极差" },
         { value: "0 次", label: "40 Hz 振荡复发" },
       ],
-      galleryIndex: 0,
+      galleryIndex: 1,
     },
     {
       code: "04",
@@ -212,6 +212,12 @@ window.PROFILE_DATA = {
     ],
     gallery: [
       {
+        src: "assets/images/foc/m3_current_bode.svg",
+        title: "电流环片内扫频伯德图",
+        caption: "24 V 锁轴 50～2000 Hz 14 点小信号扫频与离散模型叠图，闭环带宽 604.2 Hz，最坏相位裕度 83.9°",
+        alt: "电流环闭环幅频与相频伯德图，实测曲线与离散模型曲线基本重合",
+      },
+      {
         src: "assets/images/foc/m5_pos_repeat_20cycles.svg",
         title: "M5 经典 CAN · 20 轮往返定位误差",
         caption: "24 V 裸轴 0 ↔ +12.566 rad @ 15 rad/s，连测 2 遍最大稳态绝对误差 0.010 / 0.008 rad，两端极差 ≤ 0.008 rad，0 丢帧",
@@ -222,12 +228,6 @@ window.PROFILE_DATA = {
         title: "0 → 500 rpm 速度阶跃",
         caption: "24 V 裸轴，速度超调 7.33%，母线峰值 24.24 V，控制链峰值 13.48 µs，256 帧零故障",
         alt: "500 rpm 速度阶跃实测，转速峰值约 537 rpm，附 q 轴电流和母线电压波形",
-      },
-      {
-        src: "assets/images/foc/m3_current_bode.svg",
-        title: "电流环片内扫频伯德图",
-        caption: "24 V 锁轴 50～2000 Hz 14 点小信号扫频与离散模型叠图，闭环带宽 604.2 Hz，最坏相位裕度 83.9°",
-        alt: "电流环闭环幅频与相频伯德图，实测曲线与离散模型曲线基本重合",
       },
       {
         src: "assets/images/foc/m3_step_dt_comp.svg",
