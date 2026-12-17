@@ -166,6 +166,8 @@ window.PROFILE_DATA = {
     docLinks: [
       { label: "仓库主页", url: "https://github.com/liucoder317/foc-joint-servo" },
       { label: "完整实测日志", url: "https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" },
+      { label: "3D 关节与手轮评审", url: "demos/foc-joint-review.html" },
+      { label: "v2.0 摆臂力矩台架", url: "demos/foc-swing-arm.html" },
       { label: "实时架构设计", url: "https://github.com/liucoder317/foc-joint-servo/blob/main/docs/architecture.md" },
       { label: "保护与安全设计", url: "https://github.com/liucoder317/foc-joint-servo/blob/main/docs/safety.md" },
       { label: "经典 CAN 协议", url: "https://github.com/liucoder317/foc-joint-servo/blob/main/docs/can_bus_protocol_v1.md" },
@@ -182,6 +184,8 @@ window.PROFILE_DATA = {
       statusTone: "active",
       repoUrl: "https://github.com/liucoder317/can-motion-hub",
       protocolUrl: "https://github.com/liucoder317/can-motion-hub/blob/main/docs/can_bus_protocol_v1.md",
+      demoUrl: "demos/can-3board-review.html",
+      demoLabel: "3D 拓扑与装配评审",
       summary: "面向跨异构节点（非隔离 FOC 关节 + 真隔离闭环步进滑台）的经典 CAN 500 kbps 主站调度与安全联锁验证平台。与 foc-joint-servo 共享同一份零 HAL 纯 C 协议库（common/can_proto），剥离消费级外设包袱，专注高负载总线实时性与物理故障注入。",
       verified: [
         "已完成公开仓库初始化与 common/can_proto 逐字节同步（与 foc-joint-servo SHA-256 一致）",

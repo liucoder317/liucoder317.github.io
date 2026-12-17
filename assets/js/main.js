@@ -291,6 +291,10 @@
       "doc-grid",
       ...project.docLinks.map(({ label, url }) => {
         const tile = link("", url, "doc-tile");
+        if (url.startsWith("demos/")) {
+          tile.target = "_blank";
+          tile.rel = "noopener noreferrer";
+        }
         tile.append(element("span", "", label), svgIcon("arrow-up-right", 15));
         return tile;
       }),
@@ -502,11 +506,18 @@
   }
 
   function renderProjects(projects) {
-    const cards = projects.map(({ code, name, tag, status, statusTone, repoUrl, protocolUrl, summary, verified, planned }) => {
+    const cards = projects.map(({ code, name, tag, status, statusTone, repoUrl, protocolUrl, demoUrl, demoLabel, summary, verified, planned }) => {
       const actions = element("div", "project-actions");
       const repoBtn = link("", repoUrl, "btn btn-primary");
       repoBtn.append(element("span", "", "查看仓库"), svgIcon("arrow-up-right", 15));
       actions.append(repoBtn);
+      if (demoUrl) {
+        const demoBtn = link("", demoUrl, "btn btn-secondary");
+        demoBtn.target = "_blank";
+        demoBtn.rel = "noopener noreferrer";
+        demoBtn.append(element("span", "", demoLabel || "3D 交互预览"), svgIcon("arrow-up-right", 15));
+        actions.append(demoBtn);
+      }
       if (protocolUrl) {
         const protoBtn = link("", protocolUrl, "btn btn-secondary");
         protoBtn.append(element("span", "", "共享 CAN 协议"), svgIcon("arrow-up-right", 15));
