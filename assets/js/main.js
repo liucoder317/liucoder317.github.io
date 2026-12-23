@@ -191,7 +191,7 @@
       el(
         "table",
         "data-table",
-        el("thead", "", el("tr", "", ...["目录", "职责与内容", "HAL 边界"].map((text) => {
+        el("thead", "", el("tr", "", ...["目录", "职责与内容", "硬件关系与测试"].map((text) => {
           const th = el("th", "", text);
           th.scope = "col";
           return th;
@@ -232,15 +232,15 @@
       el("p", "project-summary", foc.summary),
       focSpecs,
       archBlock,
-      el("h4", "sub-heading", "固件五层架构与解耦边界"),
+      el("h4", "sub-heading", "代码分层"),
       layerTable,
-      el("h4", "sub-heading", "台架验证里程碑（M0～M5 已实测，v2.0 进行中）"),
+      el("h4", "sub-heading", "各阶段进度（M0～M5 已实测，v2.0 进行中）"),
       milestoneStrip,
       el(
         "div",
         "link-groups",
         buildLinkRow("源码与实测文档：", foc.docLinks),
-        buildLinkRow("3D 装配与台架评审（仅方案示意，非实测结论）：", foc.demoLinks),
+        buildLinkRow("3D 装机与台架示意（仅方案模型，不代表实测结论）：", foc.demoLinks),
       ),
     );
 
@@ -274,13 +274,13 @@
       el(
         "div",
         "split-col",
-        el("h4", "", "已台架实测与离线门禁"),
+        el("h4", "", "已经测过的部分"),
         el("ul", "plain-list", ...hub.verified.map((item) => el("li", "", item))),
       ),
       el(
         "div",
         "split-col",
-        el("h4", "", "待补测与下一阶段"),
+        el("h4", "", "还没测完的部分"),
         el("ul", "plain-list planned", ...hub.planned.map((item) => el("li", "", item))),
       ),
     );
@@ -303,7 +303,7 @@
         "div",
         "link-groups",
         buildLinkRow("源码与实测文档：", hub.docLinks),
-        buildLinkRow("3D 拓扑评审（仅装配模型，非实测结论）：", hub.demoLinks),
+        buildLinkRow("3D 拓扑示意（仅装机模型，不代表实测结论）：", hub.demoLinks),
       ),
     );
 

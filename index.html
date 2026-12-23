@@ -6,9 +6,9 @@
   <meta name="description" content="liucoder317 工程作品集（深圳 · 3 年伺服与步进驱动器研发背景）。STM32G431 纯 C 有感三环 FOC 电流环扫频带宽 604.2 Hz，双板 75～80% CAN 负载 30 轮急停最大延迟 383.7 µs。">
   <title>liucoder317 · 电机控制与关节伺服工程档案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%230F5C66'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261223a">
-  <script defer src="assets/js/profile-data.js?v=20261223a"></script>
-  <script defer src="assets/js/main.js?v=20261223a"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261223b">
+  <script defer src="assets/js/profile-data.js?v=20261223b"></script>
+  <script defer src="assets/js/main.js?v=20261223b"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -58,7 +58,7 @@
         <div class="masthead-main">
           <h1 class="masthead-title" id="masthead-title">嵌入式软件工程师 · 电机控制与关节伺服</h1>
           <p class="masthead-meta" id="masthead-meta">liucoder317 · 深圳 · 3 年伺服与步进驱动器研发背景（STM32 / 功率级保护 / CANopen &amp; EtherCAT 联调 / 量产产测）</p>
-          <p class="masthead-summary" id="masthead-summary">结合工业驱动器研发经验，自建电机台架开源了 STM32G431 有感三环 FOC 伺服驱动器与 STM32G0B1 FreeRTOS 多轴 CAN 主站。下表与波形均来自实机台架采集和离线复算脚本，未验证边界在文末如实列出。</p>
+          <p class="masthead-summary" id="masthead-summary">做过 3 年伺服和步进驱动器研发，业余搭了一套电机台架，开源了 STM32G431 有感三环 FOC 伺服和 STM32G0B1 FreeRTOS 多轴 CAN 主站。下面的数据和波形都来自实机测试与脚本复算，还没测过的工况写在文末。</p>
         </div>
         <div class="masthead-actions">
           <a class="btn-primary" id="masthead-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">查看 GitHub 源码</a>
@@ -76,7 +76,7 @@
         <div class="metric-cell">
           <dt>+1 A 电流阶跃超调</dt>
           <dd class="metric-value mono">3.47%</dd>
-          <dd class="metric-note">指令电流死区前馈从 12.58% 降至此，上升 0.55 ms</dd>
+          <dd class="metric-note">改成指令电流死区前馈后，从 12.58% 降到 3.47%，上升 0.55 ms</dd>
         </div>
         <div class="metric-cell">
           <dt>含慢环全 ISR 最大脉宽</dt>
@@ -108,7 +108,7 @@
     <section class="section" id="projects" aria-labelledby="projects-title">
       <div class="section-head">
         <h2 class="section-title" id="projects-title">公开工程</h2>
-        <p class="section-desc">两个仓库共享同一套无 HAL 依赖的纯 C 经典 CAN 协议与状态机库，均在 PC 端维护 GCC 单元测试与 Cppcheck 零告警门禁。</p>
+        <p class="section-desc">两个仓库共用同一套纯 C 经典 CAN 协议和状态机代码，改完后先在电脑上跑 GCC 单元测试和 Cppcheck 检查。</p>
       </div>
       <div id="projects-content">
         <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 与 <a href="https://github.com/liucoder317/can-motion-hub" target="_blank" rel="noopener noreferrer">can-motion-hub</a>。</p>
@@ -119,7 +119,7 @@
     <section class="section" id="cases" aria-labelledby="cases-title">
       <div class="section-head">
         <h2 class="section-title" id="cases-title">实机排障案例</h2>
-        <p class="section-desc">以下四个问题均来自真机台架联调现场，按现象、根因、改法与复测结果记录。</p>
+        <p class="section-desc">四个台架联调中实际遇到的问题和改法。</p>
       </div>
       <div id="cases-content"></div>
     </section>
@@ -128,7 +128,7 @@
     <section class="section" id="evidence" aria-labelledby="evidence-title">
       <div class="section-head">
         <h2 class="section-title" id="evidence-title">实测数据与已知边界</h2>
-        <p class="section-desc">区分台架实测与主机单测，所有数值对应仓库原始日志或复算脚本；已知硬件局限与未验证项列在底部。</p>
+        <p class="section-desc">每项数据标明了是台架实测还是电脑端单测，对应仓库里的原始日志；硬件局限和未测项列在底部。</p>
       </div>
       <div id="evidence-content">
         <p>完整记录见 <a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">foc-joint-servo 实测日志</a> 与 <a href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">can-motion-hub 实测日志</a>。</p>
@@ -139,7 +139,6 @@
     <section class="section" id="background" aria-labelledby="background-title">
       <div class="section-head">
         <h2 class="section-title" id="background-title">工业背景与能力清单</h2>
-        <p class="section-desc">3 年伺服与步进驱动器研发经历与开源台架工程互补，覆盖底层外设、控制环路、现场总线及量产导入。</p>
       </div>
       <div id="background-content"></div>
     </section>
