@@ -1,22 +1,16 @@
 # liucoder317 工程作品集
 
-[在线查看](https://liucoder317.github.io/) · [GitHub 个人主页](https://github.com/liucoder317) · [FOC 工程](https://github.com/liucoder317/foc-joint-servo)
+[在线查看](https://liucoder317.github.io/) · [GitHub 个人主页](https://github.com/liucoder317) · [foc-joint-servo](https://github.com/liucoder317/foc-joint-servo) · [can-motion-hub](https://github.com/liucoder317/can-motion-hub)
 
-静态 HTML、CSS 和 JavaScript，无需构建。直接打开 `index.html` 即可离线浏览。右上角可切换浅色和深色主题，点击曲线查看完整波形。外部项目链接需要联网。
+纯静态 HTML、CSS 和 JavaScript，无需构建，可直接通过本地 HTTP 服务或离线打开 `index.html` 浏览。采用浅色工程规格书排版，点击波形与架构图可全屏查看原图。
 
-## 实测数据来源
+## 数据来源与同步口径
 
-速度阶跃图取自 [M4.3 测试记录](https://github.com/liucoder317/foc-joint-servo/blob/317c30bc980189ee43014dbfe0898d4a25c7d6c1/docs/test-log.md)。首屏简图取自[原始 CSV](https://github.com/liucoder317/foc-joint-servo/blob/317c30bc980189ee43014dbfe0898d4a25c7d6c1/docs/assets/m4_speed_step_500rpm.csv) 的 256 帧，按该版本分析脚本把 `id_ref` 和 `id_meas` 分别解读为速度斜坡和实测转速。完整图保留转速、电流和母线电压三组波形。
+- 电机控制与单板实测数据同步自 [`foc-joint-servo/docs/test-log.md`](https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md) 与对应 SVG 波形图（分段 ZOH 修正 Z 离散模型：预测带宽 `636.0 Hz`，阶跃 RMSE `0.0184 A`）。
+- 双板通信、高负载 30 轮急停延迟与全 ISR 脉宽同步自 [`can-motion-hub/docs/test-log.md`](https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md)。
+- `demos/` 下的三个单文件 Three.js 页面用于硬件装配、摆臂台架与三板拓扑评审，不作为实测验收结论。
 
-在对应版本的 FOC 工程根目录复核数据。
+## 维护说明
 
-```sh
-python tools/plot_m4_speed.py --csv docs/assets/m4_speed_step_500rpm.csv --strict --target-rpm 500 --decim 40 --require-step
-```
-
-## 更新与发布
-
-1. 在 `assets/js/profile-data.js` 维护项目、案例、实测工况和里程碑。调整图库顺序时同步检查 `galleryIndex` 和首屏 `preview`。
-2. 更新 `index.html` 中的摘要、无脚本内容和资源版本号。实测记录与规划功能分开描述。
-3. 检查浅色、深色、路线图筛选和大图切换。在 375 px 宽度下确认“放大”按钮没有遮住时间刻度，实测表格按卡片排列。在 1440 px 下确认结果列比证据列宽。同步核对个人主页的文字与两套 SVG。
-4. 发布到 `main` 后，在 GitHub Pages 核对在线页面及图片。
+1. 页面文本、实测表与图集集中在 `assets/js/profile-data.js` 维护；同步上游实测 SVG 时，一并核对图注与版本号（`index.html` 中 `?v=`）。
+2. 修改后在桌面端与 `390×844` 移动端核验单行导航、波形切换、实测表筛选和大图灯箱，确保无横向溢出与口径漂移。

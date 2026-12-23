@@ -1,23 +1,14 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="paper">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="liucoder317 的电机驱动与运动控制作品集（社招 · 深圳）。STM32G431 纯 C 三环 FOC 与经典 CAN 500 kbps 实测通过，20 轮往返误差 ≤ 0.010 rad；STM32G0B1 FreeRTOS 多轴 CAN 中枢双板 75～80% 负载 30 轮急停最大延迟 383.7 µs。">
-  <title>liucoder317 · 电机驱动与运动控制作品集</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232E7479'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <script>
-    try {
-      if (localStorage.getItem("liucoder317-theme") === "scope") {
-        document.documentElement.dataset.theme = "scope";
-      }
-    } catch (error) {
-      if (error.name !== "SecurityError") throw error;
-    }
-  </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261221a">
-  <script defer src="assets/js/profile-data.js?v=20261221a"></script>
-  <script defer src="assets/js/main.js?v=20261221a"></script>
+  <meta name="description" content="liucoder317 工程作品集（深圳 · 3 年伺服与步进驱动器研发背景）。STM32G431 纯 C 有感三环 FOC 电流环扫频带宽 604.2 Hz，双板 75～80% CAN 负载 30 轮急停最大延迟 383.7 µs。">
+  <title>liucoder317 · 电机控制与关节伺服工程档案</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%230F5C66'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261223a">
+  <script defer src="assets/js/profile-data.js?v=20261223a"></script>
+  <script defer src="assets/js/main.js?v=20261223a"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -26,169 +17,149 @@
     <div class="topbar-inner">
       <a class="brand" href="#overview" aria-label="返回顶部 liucoder317">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 13h4l3-8 4 14 3-8h4"/>
           </svg>
         </span>
         <span class="brand-name mono" id="brand-name">liucoder317</span>
-        <span class="brand-tag mono">FOC · CAN · RTOS</span>
       </a>
 
-      <nav class="topbar-nav" data-nav aria-label="主导航"></nav>
+      <nav class="topbar-nav" data-nav aria-label="主导航">
+        <a class="nav-link" href="#overview">核心实测</a>
+        <a class="nav-link" href="#projects">公开工程</a>
+        <a class="nav-link" href="#cases">排障案例</a>
+        <a class="nav-link" href="#evidence">数据与边界</a>
+        <a class="nav-link" href="#background">背景与能力</a>
+      </nav>
 
       <div class="topbar-actions">
-        <button class="icon-btn mono" id="theme-button" type="button" aria-label="切换深色实验室主题" aria-pressed="false" hidden>
-          <span class="icon-slot" id="theme-icon" aria-hidden="true"></span>
-          <span id="theme-label">浅色</span>
-        </button>
-        <a class="icon-btn primary" id="topbar-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">
+        <a class="nav-ext" id="topbar-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
             <path d="M12 2C6.48 2 2 6.58 2 12.24c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.24C22 6.58 17.52 2 12 2z"/>
           </svg>
-          <span class="btn-text">GitHub</span>
+          <span>GitHub</span>
         </a>
       </div>
     </div>
 
-    <nav class="mobile-nav" data-nav aria-label="移动端章节导航"></nav>
+    <nav class="mobile-nav" data-nav aria-label="移动端导航">
+      <a class="nav-link" href="#overview">核心实测</a>
+      <a class="nav-link" href="#projects">公开工程</a>
+      <a class="nav-link" href="#cases">排障案例</a>
+      <a class="nav-link" href="#evidence">数据与边界</a>
+      <a class="nav-link" href="#background">背景与能力</a>
+    </nav>
   </header>
 
   <main class="page" id="content" tabindex="-1">
-    <!-- Section 01: Hero Asymmetric Bento Grid -->
-    <section class="section hero-section" id="overview" aria-labelledby="overview-title">
-      <h2 class="sr-only" id="overview-title">工程概览</h2>
-
-      <div class="bento-hero">
-        <!-- Primary Identity Bento Card -->
-        <article class="bento-card hero-identity reveal">
-          <div class="hero-meta-row">
-            <span class="status-pill" id="availability">社招 · 深圳 · 电机驱动 FOC / 关节伺服 / 具身底层运控</span>
-          </div>
-
-          <h1 class="hero-title" id="handle">liucoder317</h1>
-          <p class="hero-role" id="role">电机控制 / 嵌入式软件工程师</p>
-          <p class="hero-tagline" id="tagline">在 STM32G431 上用纯 C 实现单关节 FOC 三环控制与经典 CAN 500 kbps 通信，24 V 裸轴全项实测通过；配套搭建基于 FreeRTOS 的多轴 CAN 运动控制中枢。</p>
-
-          <div class="hero-prose" id="overview-copy">
-            <p>20 kHz 电流环、1 kHz 速度/位置串级闭环与 500 kbps 经典 CAN 已完成 24 V 裸轴台架验收，连续 20 轮往返定位最大误差 0.008～0.010 rad、0 丢帧。</p>
-          </div>
-
-          <ul class="hero-chips mono" id="hero-chips" aria-label="核心技术标签">
-            <li>STM32G431</li>
-            <li>纯 C FOC</li>
-            <li>Classic CAN</li>
-          </ul>
-
-          <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#cases">
-              <span>看调试案例</span>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>
-              </svg>
-            </a>
-            <a class="btn btn-secondary" href="#evidence">
-              <span>实测数据</span>
-            </a>
-            <a class="btn btn-ghost" id="hero-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">
-              <span>github.com/liucoder317</span>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
-              </svg>
-            </a>
-          </div>
-        </article>
-
-        <!-- M5 20-cycle CAN repeat accuracy -->
-        <figure class="bento-card hero-evidence reveal" id="hero-evidence">
-          <figcaption class="hero-evidence-head">
-            <span class="level-tag bench">台架实测</span>
-            <span class="hero-evidence-title">经典 CAN 500 kbps · 20 轮往返定位误差</span>
-          </figcaption>
-          <img src="assets/images/foc/m5_pos_repeat_20cycles.svg" alt="M5 经典 CAN 500 kbps 0 到 +12.566 rad 连续 20 轮往返定位误差，最大绝对误差 0.010 rad">
-        </figure>
+    <!-- Section 1: Masthead + Measured Metrics + Core Waveform Stage -->
+    <section class="section overview-section" id="overview" aria-labelledby="masthead-title">
+      <div class="masthead">
+        <div class="masthead-main">
+          <h1 class="masthead-title" id="masthead-title">嵌入式软件工程师 · 电机控制与关节伺服</h1>
+          <p class="masthead-meta" id="masthead-meta">liucoder317 · 深圳 · 3 年伺服与步进驱动器研发背景（STM32 / 功率级保护 / CANopen &amp; EtherCAT 联调 / 量产产测）</p>
+          <p class="masthead-summary" id="masthead-summary">结合工业驱动器研发经验，自建电机台架开源了 STM32G431 有感三环 FOC 伺服驱动器与 STM32G0B1 FreeRTOS 多轴 CAN 主站。下表与波形均来自实机台架采集和离线复算脚本，未验证边界在文末如实列出。</p>
+        </div>
+        <div class="masthead-actions">
+          <a class="btn-primary" id="masthead-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">查看 GitHub 源码</a>
+          <a class="text-link" id="masthead-log" href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">FOC 实测日志 ↗</a>
+          <a class="text-link" id="masthead-can-log" href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">双板 CAN 日志 ↗</a>
+        </div>
       </div>
 
-      <!-- 4 Verified Bench KPI Bento Tiles -->
-      <ul class="kpi-bento" id="kpi-grid" aria-label="核心实测指标"></ul>
+      <dl class="metric-strip" id="metric-strip" aria-label="核心台架实测指标">
+        <div class="metric-cell">
+          <dt>电流环闭环带宽</dt>
+          <dd class="metric-value mono">604.2 Hz</dd>
+          <dd class="metric-note">24 V 锁轴 14 点片内扫频，反推开环相位裕度 83.9°</dd>
+        </div>
+        <div class="metric-cell">
+          <dt>+1 A 电流阶跃超调</dt>
+          <dd class="metric-value mono">3.47%</dd>
+          <dd class="metric-note">指令电流死区前馈从 12.58% 降至此，上升 0.55 ms</dd>
+        </div>
+        <div class="metric-cell">
+          <dt>含慢环全 ISR 最大脉宽</dt>
+          <dd class="metric-value mono">28.00 µs</dd>
+          <dd class="metric-note">884,757 拍 0 超时；快环 TRGO2 到写 CCR 峰值 14.51 µs</dd>
+        </div>
+        <div class="metric-cell">
+          <dt>双板高负载急停延迟</dt>
+          <dd class="metric-value mono">383.7 µs</dd>
+          <dd class="metric-note">75～80% 总线负载 30/30 轮最大值（≤ 1 ms，0 错帧）</dd>
+        </div>
+      </dl>
 
-      <!-- 30-second Reviewer Quick Brief Strip -->
-      <section class="bento-card interview-strip reveal" id="interview-strip" aria-label="30 秒面试官速览"></section>
+      <div class="waveform-stage" id="waveform-stage">
+        <div class="stage-bar">
+          <div class="tablist" id="stage-tabs" role="tablist" aria-label="核心实测波形切换"></div>
+          <button class="stage-zoom" id="stage-zoom" type="button" aria-haspopup="dialog">放大原图</button>
+        </div>
+        <figure class="stage-figure">
+          <button class="stage-canvas" id="stage-canvas" type="button" aria-haspopup="dialog" aria-label="放大查看电流环片内扫频伯德图">
+            <img id="stage-image" src="assets/images/foc/m3_current_bode.svg" alt="电流环闭环幅频与相频伯德图，实测曲线与分段 ZOH 离散模型基本重合">
+          </button>
+          <figcaption class="stage-caption" id="stage-caption">24 V 锁轴 50～2000 Hz 14 点片内扫频，实测 -3 dB 带宽 604.2 Hz，分段 ZOH 模型预测 636.0 Hz（幅值 RMSE 0.17 dB，相位 RMSE 2.04°）。</figcaption>
+        </figure>
+      </div>
     </section>
 
-    <!-- Section 02: Debugging case studies -->
+    <!-- Section 2: Public Projects -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 class="section-title" id="projects-title">公开工程</h2>
+        <p class="section-desc">两个仓库共享同一套无 HAL 依赖的纯 C 经典 CAN 协议与状态机库，均在 PC 端维护 GCC 单元测试与 Cppcheck 零告警门禁。</p>
+      </div>
+      <div id="projects-content">
+        <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 与 <a href="https://github.com/liucoder317/can-motion-hub" target="_blank" rel="noopener noreferrer">can-motion-hub</a>。</p>
+      </div>
+    </section>
+
+    <!-- Section 3: Bench Debugging Cases -->
     <section class="section" id="cases" aria-labelledby="cases-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="cases-code">02 // CASES</span>
-        <h2 class="section-title" id="cases-title">四个实机调试案例</h2>
-        <p class="section-lead">覆盖功率级死区、硬实时 CCMRAM、机电齿槽/极限环整定与 FDCAN 并发安全，均按“问题 → 根因 → 改法 → 复测”记录。</p>
+        <h2 class="section-title" id="cases-title">实机排障案例</h2>
+        <p class="section-desc">以下四个问题均来自真机台架联调现场，按现象、根因、改法与复测结果记录。</p>
       </div>
       <div id="cases-content"></div>
     </section>
 
-    <!-- Section 03: Flagship Project Case Study -->
-    <section class="section" id="flagship" aria-labelledby="flagship-title">
-      <div class="section-head">
-        <span class="section-kicker mono" id="flagship-code">03 // PROJECT 01</span>
-        <h2 class="section-title" id="flagship-title">项目一：单关节 FOC 伺服驱动器</h2>
-      </div>
-      <div id="flagship-content">
-        <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 是基于 STM32G431CBU6 的纯 C 单关节 FOC 伺服驱动器。</p>
-      </div>
-    </section>
-
-    <!-- Section 04: Multi-Axis CAN Motion Hub (Companion Project 02) -->
-    <section class="section" id="projects" aria-labelledby="projects-title" hidden>
-      <div class="section-head">
-        <span class="section-kicker mono" id="projects-code">04 // PROJECT 02</span>
-        <h2 class="section-title" id="projects-title">项目二：多轴 CAN 运动控制中枢</h2>
-        <p class="section-lead">与 foc-joint-servo 共享纯 C 协议库，聚焦 FreeRTOS 多轴调度、高负载急停延迟分布与跨异构节点故障注入。</p>
-      </div>
-      <div id="projects-content"></div>
-    </section>
-
-    <!-- Section 05: Measured Bench Evidence & Waveforms -->
+    <!-- Section 4: Measured Evidence Table, Gallery & Boundaries -->
     <section class="section" id="evidence" aria-labelledby="evidence-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="evidence-code">05 // EVIDENCE</span>
-        <h2 class="section-title" id="evidence-title">实测数据与验证边界</h2>
-        <p class="section-lead">每项数据均标明来源等级（台架实测 / 主机单测 / 计划），并在底部如实列出已知边界。</p>
+        <h2 class="section-title" id="evidence-title">实测数据与已知边界</h2>
+        <p class="section-desc">区分台架实测与主机单测，所有数值对应仓库原始日志或复算脚本；已知硬件局限与未验证项列在底部。</p>
       </div>
       <div id="evidence-content">
-        <p>锁轴电流环带宽 604.2 Hz，24 V 裸轴 20 轮 CAN 往返误差 ≤ 0.010 rad；双板 75～80% CAN 负载 30 轮急停最大延迟 383.7 µs，全 ISR 脉宽最大 28.00 µs。<a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">查看完整实测日志</a></p>
+        <p>完整记录见 <a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">foc-joint-servo 实测日志</a> 与 <a href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">can-motion-hub 实测日志</a>。</p>
       </div>
     </section>
 
-    <!-- Section 06: Tech Stack & Lab Bench -->
-    <section class="section" id="stack" aria-labelledby="stack-title">
+    <!-- Section 5: Industrial Background & Capability Matrix -->
+    <section class="section" id="background" aria-labelledby="background-title">
       <div class="section-head">
-        <span class="section-kicker mono" id="stack-code">06 // STACK</span>
-        <h2 class="section-title" id="stack-title">技术栈与验证工具</h2>
+        <h2 class="section-title" id="background-title">工业背景与能力清单</h2>
+        <p class="section-desc">3 年伺服与步进驱动器研发经历与开源台架工程互补，覆盖底层外设、控制环路、现场总线及量产导入。</p>
       </div>
-      <div id="stack-content">
-        <p>C11 · STM32G4 / G0 / F4 · FreeRTOS · TIM1 · ADC · Classic CAN · GCC · Cppcheck</p>
-      </div>
-    </section>
-
-    <!-- Section 07: Contact -->
-    <section class="section" id="contact" aria-labelledby="contact-title">
-      <div class="section-head">
-        <span class="section-kicker mono" id="contact-code">07 // CONTACT</span>
-        <h2 class="section-title" id="contact-title">联系</h2>
-      </div>
-      <div id="contact-content">
-        <p>欢迎通过 <a href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">GitHub 主页</a>或项目仓库交流。</p>
-      </div>
+      <div id="background-content"></div>
     </section>
 
     <noscript>
-      <div class="bento-card noscript-card">
-        <p>启用 JavaScript 后可查看调试案例、实测数据表和大图。完整记录见 <a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md">测试日志</a>。</p>
+      <div class="noscript-note">
+        <p>启用 JavaScript 后可切换波形、筛选实测数据表与放大查看原图。完整日志请直接访问 <a href="https://github.com/liucoder317">github.com/liucoder317</a>。</p>
       </div>
     </noscript>
 
-    <footer class="site-footer mono">
-      <span>© 2026 liucoder317 · Embedded &amp; Motor Control Portfolio</span>
-      <span>Static HTML / CSS / JS · GitHub Pages</span>
+    <footer class="site-footer">
+      <div class="footer-meta">
+        <span class="mono">liucoder317</span>
+        <span>深圳 · 嵌入式软件工程师（电机控制 / 关节伺服）</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
+        <a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a>
+        <a href="https://github.com/liucoder317/can-motion-hub" target="_blank" rel="noopener noreferrer">can-motion-hub</a>
+      </div>
     </footer>
   </main>
 
@@ -196,15 +167,10 @@
     <div class="lightbox-panel">
       <header class="lightbox-header">
         <div class="lightbox-heading">
-          <span class="lightbox-counter mono" id="lightbox-index" aria-live="polite">1 / 8</span>
-          <h2 class="mono" id="lightbox-title"></h2>
+          <span class="lightbox-counter mono" id="lightbox-index" aria-live="polite">1 / 9</span>
+          <h2 id="lightbox-title"></h2>
         </div>
-        <button class="icon-btn" id="lightbox-close" type="button" autofocus aria-label="关闭大图预览">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-          </svg>
-          <span>关闭</span>
-        </button>
+        <button class="lightbox-btn" id="lightbox-close" type="button" autofocus aria-label="关闭大图预览">关闭</button>
       </header>
       <div class="lightbox-stage">
         <img id="lightbox-image" alt="">
@@ -212,18 +178,8 @@
       <footer class="lightbox-footer">
         <p id="lightbox-caption"></p>
         <div class="lightbox-controls">
-          <button class="icon-btn" id="lightbox-prev" type="button" aria-label="上一张">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m15 18-6-6 6-6"/>
-            </svg>
-            <span>上一张</span>
-          </button>
-          <button class="icon-btn" id="lightbox-next" type="button" aria-label="下一张">
-            <span>下一张</span>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m9 18 6-6-6-6"/>
-            </svg>
-          </button>
+          <button class="lightbox-btn" id="lightbox-prev" type="button">上一张</button>
+          <button class="lightbox-btn" id="lightbox-next" type="button">下一张</button>
         </div>
       </footer>
     </div>
