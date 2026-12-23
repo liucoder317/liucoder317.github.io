@@ -120,23 +120,29 @@ window.PROFILE_DATA = {
     hub: {
       name: "can-motion-hub",
       repoUrl: "https://github.com/liucoder317/can-motion-hub",
-      status: "G0B1 ↔ G431 双板高负载实测通过 · F405 新从站待接入",
+      status: "G0B1 ↔ G431 双板高负载实测通过 · F405 固件与单测已接入，待三板通电联调",
       subtitle: "基于 FreeRTOS 的异构多执行器 CAN 运动控制系统 · STM32G0B1 + G431 + F405 · Classic CAN 500 kbps · MIT",
       summary: "给旋转关节（FOC 伺服）和直线滑台（隔离闭环步进）搭的一主两从 CAN 500 kbps 系统，和项目一共用同一套协议与状态机。主站用 FreeRTOS 拆成安全处理、5 ms 周期调度和串口遥测 3 个任务；FDCAN1 发送队列固定给 0x000 急停留 1 个槽位，每次故障递增故障代次（fault_gen）并在极短关中断临界区内与写槽绑定，防止清故障后残留的旧使能指令把电机误启动。",
+      architectureImage: {
+        src: "assets/images/can/can_system_architecture.svg",
+        title: "can-motion-hub 系统分层与安全联锁架构图",
+        caption: "上位机压测取证、G0B1 FreeRTOS 三任务主站、共享 CAN 协议层及双异构从站（已双板实测与实板待测边界已在图中分列）。",
+        alt: "多轴运动控制主站与跨节点安全联锁系统架构图，展示 PC 侧压测、STM32G0B1 三任务、Classic CAN 500 kbps 总线以及 G431 与 F405 双从站",
+      },
       nodes: [
         ["master-g0b1/", "STM32G0B1CBT6（64 MHz / FreeRTOS CMSIS-V2 / FDCAN1 + TJA1051T/3）", "多轴调度、100 ms 心跳、急停抢占（中间节点，拔掉 120 Ω）"],
         ["foc-joint-servo", "STM32G431CBU6 + 42EM64 + KTH7823 + SIT1050T", "旋转关节伺服从站（左端节点，保留板载 120 Ω）"],
         ["slave-f405/", "STM32F405RGT6 + TMC2209 + MT6701 + 隔离 CAN（B0505S + CA-IS3742HN + TJA1050T）", "直线滑台闭环步进与限位联锁（右端节点，保留 120 Ω）"],
       ],
       verified: [
-        "编译与单测：G0B1 主站 34/34 单元测试通过，Cppcheck 9 个翻译单元零告警，Keil ARMCC V5.06 编译 0 Error / 0 Warning（Flash 28.8 KB / SRAM 27.0 KB）。",
+        "编译与单测：双轴与 F405 从站代码已接入，9 套主机 C 测试、13 项生成区回归、16 头文件自包含编译与 Cppcheck 23 个编译单元全通过；双板实测期 G0B1 Keil ARMCC V5.06 编译 0 Error / 0 Warning（Flash 28.8 KB / SRAM 27.0 KB）。",
         "三板并线与断电检查：用 20 AWG 线束把三块板拉通，单板 G431 R15 = 118.7 Ω，整线净阻 63.2 Ω，未插电的 F405 隔离侧 MESS_GND 对功率地测得开路（OL）。",
         "G0B1 ↔ G431 双板联调（F405 未通电，只提供一端无源 120 Ω 端接）：500 kbps 持续通信约 390,297 帧状态反馈，零错帧零溢出；实测了使能无瞬跳、6283/0 mrad 定位、35000 mrad 越界拒收、编码器故障跨板急停、两步解锁，以及主站断电重启后 6 ms 内同步锁存。",
         "高负载急停实测：75～80% 真实 CAN 负载下连测 30 轮急停，延迟 min 149.3 / P50 237.9 / P95 378.9 / max 383.7 µs（≤ 1.0 ms，从主站入槽到从站 MOE=0 的严格上界）；三个任务栈峰值分别为 25% / 34% / 40%。",
         "F405 既有单板实测：此前已完成 TMC2209 梯形和三角形加减速（8 细分 25 圈 6600 Hz 运行平稳）、MT6701 1024 线配置与每 10 ms 闭环修正（20 mm / 4000 步输出 3990 个脉冲）、原点极性反接排查，以及早期 G0B1 ↔ F405 隔离 CAN 500 kbps 双板连通（终端电阻 60.1 Ω）。",
       ],
       planned: [
-        "按共享的 can_proto 协议重写 F405 从站固件，独立上板核查 B0505S 供电与隔离地。",
+        "F405 从站单板上电自检（核查 B0505S ≤ 5.25 V 与四级测地通断），完成实板隔离与限位验证。",
         "三板通电联调，把双轴高负载急停延迟测试扩到 100～1000 轮（G431 封波与 F405 切使能都控制在 1 ms 以内）。",
         "等限能短路夹具到位后，补测受控 Bus-Off 物理短接恢复与故障注入统计。",
       ],
@@ -229,7 +235,7 @@ window.PROFILE_DATA = {
       { category: "can", name: "双板稳态、跨板联锁与冷启动", result: "500 kbps 持续通信约 390,297 帧状态反馈（TEC/REC/LEC/RF0L/drop/overrun 全 0），任务栈 25% / 34% / 40%；编码器故障触发跨板急停；主站断电重启 6 ms 同步锁存", level: "bench" },
       { category: "can", name: "超时、拔线锁存与 TX Queue 上报", result: "运动超时 54.90 ms 进 QUICK_STOP、104.67 ms 回 IDLE；物理拔线锁 0x0C，重连观察 2 s 未自动重启；G431 新 TX Queue 固件单板 200 Hz 上报实收 6785 帧无溢出", level: "bench" },
       { category: "can", name: "物理并线与隔离检查", result: "三板并线插 H7 整线净阻 63.2 Ω（单板 G431 R15 = 118.7 Ω），未插电 F405 MESS_GND 对功率地 OL；早期 G0B1 ↔ F405 隔离 CAN 双板 500 kbps 连通（60.1 Ω）", level: "bench" },
-      { category: "host", name: "电脑端单测、静态检查与复算", result: "foc-joint-servo 138/138 单测、can-motion-hub 34/34 单测全通过；两仓 Cppcheck 与 Keil 编译均 0 Error / 0 Warning；Python 复算脚本 3/3 通过", level: "host" },
+      { category: "host", name: "电脑端单测、静态检查与复算", result: "foc-joint-servo 138/138 单测、can-motion-hub 9 套主机 C 测试（含双轴与 F405 从站）及 13 项生成区回归全通过；两仓 Cppcheck 与 Keil 编译均 0 Error / 0 Warning；Python 复算脚本 3/3 通过", level: "host" },
     ],
     secondaryGallery: [
       {
@@ -262,7 +268,7 @@ window.PROFILE_DATA = {
       "0.008～0.010 rad 是驱动器自身 KTH7823 编码器的闭环读数，反映闭环重复性，不是外部光学仪器测出来的绝对精度；F405 步进 20 mm 测试里的 10 步差值也是输出脉冲与编码器折算值之差。",
       "500 ns 是逻辑分析仪测的 MCU 侧数字死区，不是示波器测的功率管栅极死区；COMP1 硬件过流只覆盖 W 相单向，软件过流覆盖三相双向；双 ADC 并行采样有重叠窗口（ST ES0431 §2.5.11），空载底噪约 ±0.05 A。",
       "can-motion-hub 的 39 万帧通信和 30 轮高负载急停只在 G0B1 ↔ G431 双板通电下测过（F405 未插电，只提供 120 Ω 端接）；急停延迟测的是 G0B1 PA15 入槽到 G431 PA15 封波的严格上界，高负载频繁切换期间累计跳号 gap +28 已记录在实测日志中。",
-      "F405 按新协议接入三板通电联调、100～1000 轮双轴压测、六路硬限位逐路破坏性测试，以及限能夹具受控 Bus-Off 物理短接测试还没做。",
+      "F405 单板上电核查与三板通电联调、100～1000 轮双轴压测、六路硬限位逐路破坏性测试，以及限能夹具受控 Bus-Off 物理短接测试还没做。",
       "CAN 0x000 急停广播属于功能级停机，不算安全认证级别的 STO（SIL / PL）；页面里的 3D 交互页只是装机和台架方案示意，不代表已经实测通过。",
     ],
   },

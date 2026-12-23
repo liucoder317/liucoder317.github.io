@@ -153,6 +153,30 @@
     );
   }
 
+  function buildArchBlock(imageSpec) {
+    const img = el("img");
+    img.src = imageSpec.src;
+    img.alt = imageSpec.alt;
+
+    const trigger = el("button", "arch-trigger", img);
+    trigger.type = "button";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-label", `放大查看 ${imageSpec.title}`);
+    trigger.addEventListener("click", () => openLightbox(imageSpec.src, trigger));
+
+    const zoom = el("button", "stage-zoom", "放大架构图");
+    zoom.type = "button";
+    zoom.setAttribute("aria-haspopup", "dialog");
+    zoom.addEventListener("click", () => openLightbox(imageSpec.src, zoom));
+
+    return el(
+      "figure",
+      "arch-block",
+      trigger,
+      el("figcaption", "arch-bar", el("span", "", imageSpec.caption), zoom),
+    );
+  }
+
   function renderProjects() {
     const { foc, hub } = data.projects;
 
@@ -163,27 +187,7 @@
       ...foc.specs.map(({ label, value }) => el("div", "spec-row", el("dt", "", label), el("dd", "", value))),
     );
 
-    const archImg = el("img");
-    archImg.src = foc.architectureImage.src;
-    archImg.alt = foc.architectureImage.alt;
-
-    const archTrigger = el("button", "arch-trigger", archImg);
-    archTrigger.type = "button";
-    archTrigger.setAttribute("aria-haspopup", "dialog");
-    archTrigger.setAttribute("aria-label", `放大查看 ${foc.architectureImage.title}`);
-    archTrigger.addEventListener("click", () => openLightbox(foc.architectureImage.src, archTrigger));
-
-    const archZoom = el("button", "stage-zoom", "放大架构图");
-    archZoom.type = "button";
-    archZoom.setAttribute("aria-haspopup", "dialog");
-    archZoom.addEventListener("click", () => openLightbox(foc.architectureImage.src, archZoom));
-
-    const archBlock = el(
-      "figure",
-      "arch-block",
-      archTrigger,
-      el("figcaption", "arch-bar", el("span", "", foc.architectureImage.caption), archZoom),
-    );
+    const archBlock = buildArchBlock(foc.architectureImage);
 
     const layerTable = el(
       "div",
@@ -296,6 +300,7 @@
       ),
       el("p", "project-subtitle", hub.subtitle),
       el("p", "project-summary", hub.summary),
+      buildArchBlock(hub.architectureImage),
       el("h4", "sub-heading", "三板节点与总线拓扑"),
       nodeTable,
       hubColumns,
