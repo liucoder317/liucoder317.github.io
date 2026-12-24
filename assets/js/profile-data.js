@@ -149,7 +149,6 @@ window.PROFILE_DATA = {
       ],
       demoLinks: [
         { label: "3D 关节与手轮装机模型", url: "demos/foc-joint-review.html" },
-        { label: "v2.0 摆臂力矩台架示意", url: "demos/foc-swing-arm.html" },
       ],
     },
     hub: {

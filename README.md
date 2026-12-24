@@ -8,7 +8,7 @@
 
 - 电机控制与单板实测数据同步自 [`foc-joint-servo/docs/test-log.md`](https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md) 与对应 SVG 波形图（分段 ZOH 修正 Z 离散模型：预测带宽 `636.0 Hz`，阶跃 RMSE `0.0184 A`）。
 - 双板通信、高负载 30 轮急停延迟与全 ISR 脉宽同步自 [`can-motion-hub/docs/test-log.md`](https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md)。
-- `demos/` 下的三个单文件 Three.js 页面用于硬件装配、摆臂台架与三板拓扑评审，不作为实测验收结论。
+- `demos/` 下的两个单文件 Three.js 页面用于硬件装配与三板拓扑评审，不作为实测验收结论。
 
 ## 维护说明
 
