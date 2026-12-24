@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="liucoder317 工程作品集（深圳 · 3 年伺服与步进驱动器研发背景）。STM32G431 纯 C 有感三环 FOC 电流环扫频带宽 604.2 Hz，双板 75～80% CAN 负载 30 轮急停最大延迟 383.7 µs。">
+  <meta name="description" content="liucoder317 工程作品集（深圳 · 3 年伺服与步进驱动器研发背景）。STM32G431 纯 C 有感三环 FOC 电流环扫频带宽 604.2 Hz，三板 75～80% CAN 负载 100 轮双轴急停最大延迟 400.2 / 380.2 µs。">
   <title>liucoder317 · 电机控制与关节伺服工程档案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%230F5C66'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261223b">
-  <script defer src="assets/js/profile-data.js?v=20261223b"></script>
-  <script defer src="assets/js/main.js?v=20261223b"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261224b">
+  <script defer src="assets/js/profile-data.js?v=20261224b"></script>
+  <script defer src="assets/js/main.js?v=20261224b"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -63,34 +63,35 @@
         <div class="masthead-actions">
           <a class="btn-primary" id="masthead-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">查看 GitHub 源码</a>
           <a class="text-link" id="masthead-log" href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">FOC 实测日志 ↗</a>
-          <a class="text-link" id="masthead-can-log" href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">双板 CAN 日志 ↗</a>
+          <a class="text-link" id="masthead-can-log" href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">三板 CAN 日志 ↗</a>
         </div>
       </div>
 
       <dl class="metric-strip" id="metric-strip" aria-label="核心台架实测指标">
         <div class="metric-cell">
-          <dt>电流环闭环带宽</dt>
+          <dt>FOC 电流环闭环带宽</dt>
           <dd class="metric-value mono">604.2 Hz</dd>
-          <dd class="metric-note">24 V 锁轴 14 点片内扫频，反推开环相位裕度 83.9°</dd>
+          <dd class="metric-note">项目一 · 24 V 锁轴 14 点片内扫频，反推开环相位裕度 83.9°</dd>
         </div>
         <div class="metric-cell">
-          <dt>+1 A 电流阶跃超调</dt>
+          <dt>死区前馈阶跃超调</dt>
           <dd class="metric-value mono">3.47%</dd>
-          <dd class="metric-note">改成指令电流死区前馈后，从 12.58% 降到 3.47%，上升 0.55 ms</dd>
+          <dd class="metric-note">项目一 · +1 A 阶跃由 12.58% 降到 3.47%，上升 0.55 ms</dd>
         </div>
         <div class="metric-cell">
-          <dt>含慢环全 ISR 最大脉宽</dt>
-          <dd class="metric-value mono">28.00 µs</dd>
-          <dd class="metric-note">884,757 拍 0 超时；快环 TRGO2 到写 CCR 峰值 14.51 µs</dd>
+          <dt>399 万拍全 ISR 峰值</dt>
+          <dd class="metric-value mono">28.08 µs</dd>
+          <dd class="metric-note">项目二 · 三板联调 0 超时（&lt; 50 µs）；快环写 CCR 峰值 14.51 µs</dd>
         </div>
         <div class="metric-cell">
-          <dt>双板高负载急停延迟</dt>
-          <dd class="metric-value mono">383.7 µs</dd>
-          <dd class="metric-note">75～80% 总线负载 30/30 轮最大值（≤ 1 ms，0 错帧）</dd>
+          <dt>100 轮高负载急停</dt>
+          <dd class="metric-value mono">≤ 400.2 µs</dd>
+          <dd class="metric-note">项目二 · 75～80% 负载 G431 400.2 / F405 380.2 µs（≤ 1 ms，0 错帧）</dd>
         </div>
       </dl>
 
       <div class="waveform-stage" id="waveform-stage">
+        <div class="stage-project-bar" id="stage-groups" role="tablist" aria-label="按项目切换实测图组"></div>
         <div class="stage-bar">
           <div class="tablist" id="stage-tabs" role="tablist" aria-label="核心实测波形切换"></div>
           <button class="stage-zoom" id="stage-zoom" type="button" aria-haspopup="dialog">放大原图</button>

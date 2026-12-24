@@ -23,10 +23,12 @@
     return node;
   }
 
-  // Build ordered lightbox image registry: 4 stage charts + architecture + 4 secondary figures
+  // Build ordered lightbox image registry: stage group charts + architectures + secondary figures (deduplicated)
+  const allStageCharts = (data.stageGroups || []).flatMap((g) => g.charts);
   const allFigures = [
-    ...data.stageCharts.map(({ src, title, caption, alt }) => ({ src, title, caption, alt })),
+    ...allStageCharts.map(({ src, title, caption, alt }) => ({ src, title, caption, alt })),
     data.projects.foc.architectureImage,
+    data.projects.hub.architectureImage,
     ...data.evidence.secondaryGallery,
   ];
 
@@ -76,7 +78,7 @@
   const openLightbox = setupLightbox(allFigures);
 
   function renderOverview() {
-    const { meta, metrics, stageCharts } = data;
+    const { meta, metrics, stageGroups } = data;
     byId("brand-name").textContent = meta.handle;
     byId("masthead-title").textContent = meta.title;
     byId("masthead-meta").textContent = meta.metaLine;
@@ -96,18 +98,25 @@
       )),
     );
 
+    const groupsHost = byId("stage-groups");
     const tabsHost = byId("stage-tabs");
     const stageImage = byId("stage-image");
     const stageCaption = byId("stage-caption");
     const stageCanvas = byId("stage-canvas");
     const stageZoom = byId("stage-zoom");
 
-    let activeIdx = 0;
-    const tabButtons = [];
+    let activeGroupIdx = 0;
+    let activeChartIdx = 0;
+    const groupButtons = [];
+    let tabButtons = [];
+
+    function currentChart() {
+      return stageGroups[activeGroupIdx]?.charts[activeChartIdx];
+    }
 
     function selectChart(idx) {
-      activeIdx = idx;
-      const item = stageCharts[idx];
+      activeChartIdx = idx;
+      const item = currentChart();
       if (!item) return;
       stageImage.src = item.src;
       stageImage.alt = item.alt;
@@ -120,28 +129,70 @@
       });
     }
 
-    stageCharts.forEach((item, idx) => {
-      const btn = el("button", "tab-btn", item.tab);
+    function selectGroup(gIdx) {
+      activeGroupIdx = gIdx;
+      const group = stageGroups[gIdx];
+      if (!group) return;
+      groupButtons.forEach((btn, i) => {
+        const selected = i === gIdx;
+        btn.setAttribute("aria-selected", String(selected));
+        btn.tabIndex = selected ? 0 : -1;
+      });
+      tabButtons = [];
+      group.charts.forEach((item, idx) => {
+        const btn = el("button", "tab-btn", item.tab);
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(idx === 0));
+        btn.tabIndex = idx === 0 ? 0 : -1;
+        btn.addEventListener("click", () => selectChart(idx));
+        btn.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+            event.preventDefault();
+            const next = (idx + (event.key === "ArrowRight" ? 1 : -1) + group.charts.length) % group.charts.length;
+            selectChart(next);
+            tabButtons[next].focus();
+          }
+        });
+        tabButtons.push(btn);
+      });
+      tabsHost.replaceChildren(...tabButtons);
+      selectChart(0);
+    }
+
+    stageGroups.forEach((group, gIdx) => {
+      const btn = el(
+        "button",
+        "project-switch-btn",
+        el("span", "project-switch-title", group.label),
+        el("span", "project-switch-sub", group.sub),
+      );
       btn.type = "button";
       btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(idx === 0));
-      btn.tabIndex = idx === 0 ? 0 : -1;
-      btn.addEventListener("click", () => selectChart(idx));
+      btn.setAttribute("aria-selected", String(gIdx === 0));
+      btn.tabIndex = gIdx === 0 ? 0 : -1;
+      btn.addEventListener("click", () => selectGroup(gIdx));
       btn.addEventListener("keydown", (event) => {
         if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
           event.preventDefault();
-          const next = (idx + (event.key === "ArrowRight" ? 1 : -1) + stageCharts.length) % stageCharts.length;
-          selectChart(next);
-          tabButtons[next].focus();
+          const next = (gIdx + (event.key === "ArrowRight" ? 1 : -1) + stageGroups.length) % stageGroups.length;
+          selectGroup(next);
+          groupButtons[next].focus();
         }
       });
-      tabButtons.push(btn);
+      groupButtons.push(btn);
     });
 
-    tabsHost.replaceChildren(...tabButtons);
-    stageCanvas.addEventListener("click", () => openLightbox(stageCharts[activeIdx].src, stageCanvas));
-    stageZoom.addEventListener("click", () => openLightbox(stageCharts[activeIdx].src, stageZoom));
-    selectChart(0);
+    groupsHost.replaceChildren(...groupButtons);
+    stageCanvas.addEventListener("click", () => {
+      const item = currentChart();
+      if (item) openLightbox(item.src, stageCanvas);
+    });
+    stageZoom.addEventListener("click", () => {
+      const item = currentChart();
+      if (item) openLightbox(item.src, stageZoom);
+    });
+    selectGroup(0);
   }
 
   function buildLinkRow(label, links) {
@@ -417,7 +468,7 @@
         "div",
         "evidence-links",
         anchor("FOC 完整日志 ↗", data.meta.focLogUrl, "text-link"),
-        anchor("双板 CAN 日志 ↗", data.meta.canLogUrl, "text-link"),
+        anchor("三板 CAN 日志 ↗", data.meta.canLogUrl, "text-link"),
       ),
     );
 
@@ -473,7 +524,7 @@
     byId("evidence-content").replaceChildren(
       toolbar,
       table,
-      el("h3", "gallery-heading", "其余实测波形与台架截图"),
+      el("h3", "gallery-heading", "项目一（foc-joint-servo）其余底层实测波形与台架截图"),
       galleryGrid,
       boundariesBlock,
     );
