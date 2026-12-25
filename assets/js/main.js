@@ -295,7 +295,7 @@
         "div",
         "link-groups",
         buildLinkRow("源码与实测文档：", foc.docLinks),
-        buildLinkRow("3D 装机与台架示意（仅方案模型，不代表实测结论）：", foc.demoLinks),
+        buildLinkRow("交互实验台与 3D 装机示意（算法仿真与方案模型，实测结论以上表日志为准）：", foc.demoLinks),
       ),
     );
 

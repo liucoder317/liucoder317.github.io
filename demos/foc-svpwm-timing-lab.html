@@ -1,0 +1,2548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FOC · SVPWM 与波峰采样时序交互实验台</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --surface: #F6F8FA;
+  --surface-hover: #EEF3F6;
+  --border: #D8E0E8;
+  --border-strong: #B6C2CE;
+  --text: #0F172A;
+  --text-secondary: #3B4A5A;
+  --text-muted: #526375;
+  --accent: #0F5C66;
+  --accent-hover: #0A434B;
+  --accent-soft: #EDF6F7;
+  --accent-border: #B2D4D8;
+  --ok: #156D43;
+  --ok-soft: #EDF8F2;
+  --ok-border: #A7DCC0;
+  --warn: #8F5206;
+  --warn-soft: #FDF6E9;
+  --warn-border: #E5C896;
+  --danger: #BE123C;
+  --danger-soft: #FFF1F2;
+  --danger-border: #FECDD3;
+  --blue: #1D4ED8;
+  --purple: #6D28D9;
+  --font-sans: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --text-h2: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.84375rem;
+  --max-w: 1320px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  overflow-x: clip;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+p, h1, h2, h3, h4, dl, dd, ul, ol { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sticky Compact Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: var(--max-w);
+  min-height: 56px;
+  margin-inline: auto;
+  padding: 0 clamp(14px, 2.4vw, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.tab-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 56px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 13px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  border-top: 2px solid transparent;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 160ms var(--ease), color 160ms var(--ease), background-color 160ms var(--ease);
+}
+.back-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Main Workspace Shell */
+.workspace {
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding: 18px clamp(14px, 2.4vw, 24px) 44px;
+}
+
+.scope-strip {
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: 18px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.panel-head h1 {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.panel-head p {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+/* Two-column Workbench Grid */
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(300px, 0.92fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dual-canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 16px;
+}
+
+.canvas-frame {
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.frame-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 9px 13px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.frame-title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.frame-hint {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--bg);
+}
+
+.canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-wrap.h-vec { height: 370px; cursor: crosshair; touch-action: none; }
+.canvas-wrap.h-wave { height: 370px; }
+.canvas-wrap.h-timing { height: 470px; }
+.canvas-wrap.h-step { height: 320px; }
+.canvas-wrap.h-iv { height: 220px; }
+
+/* Right Control Panel */
+.ctrl-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ctrl-group + .ctrl-group {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ctrl-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-sm);
+}
+
+.ctrl-label-row label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ctrl-label-row output {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+select.ctrl-select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease);
+}
+select.ctrl-select:hover { border-color: var(--accent); }
+
+input[type="range"] {
+  width: 100%;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Segmented Radio Controls */
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.seg-group label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 7px 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.seg-group label + label {
+  border-left: 1px solid var(--border);
+}
+
+.seg-group input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.seg-group label:has(input:checked) {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.seg-group label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  font-size: var(--text-sm);
+}
+
+.check-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.check-item input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* Diagnostic Status Box */
+.status-box {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.status-box strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: var(--text-body);
+}
+
+.status-box.is-ok {
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+  color: var(--ok);
+}
+
+.status-box.is-warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+.status-box.is-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+/* Key-Value Readout List */
+.kv-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.kv-item {
+  background: var(--bg);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kv-item dt {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.kv-item dd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.kv-item dd.is-danger { color: var(--danger); }
+.kv-item dd.is-warn { color: var(--warn); }
+.kv-item dd.is-ok { color: var(--ok); }
+
+/* Formula & Footnote Strip */
+.note-list {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Tab 4 CAN Frame Bit Maps */
+.can-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.frame-block {
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.frame-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.byte-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.byte-cell {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 7px 6px;
+  text-align: center;
+  min-width: 0;
+}
+
+.byte-idx {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.byte-hex {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--text);
+  margin: 2px 0;
+}
+
+.byte-bin {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  letter-spacing: -0.04em;
+}
+
+.byte-cell.f-seq { border-top: 3px solid #0F5C66; }
+.byte-cell.f-ver { border-top: 3px solid #526375; }
+.byte-cell.f-pos { border-top: 3px solid #1D4ED8; }
+.byte-cell.f-vel { border-top: 3px solid #156D43; }
+.byte-cell.f-kp  { border-top: 3px solid #8F5206; }
+.byte-cell.f-kd  { border-top: 3px solid #6D28D9; }
+.byte-cell.f-iq  { border-top: 3px solid #BE123C; }
+.byte-cell.f-mix-vk { border-top: 3px solid #156D43; box-shadow: inset 0 -3px 0 #8F5206; }
+.byte-cell.f-mix-di { border-top: 3px solid #6D28D9; box-shadow: inset 0 -3px 0 #BE123C; }
+
+.data-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  background: var(--bg);
+}
+
+table.data-table th,
+table.data-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+table.data-table thead th {
+  background: var(--surface);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+table.data-table tbody tr:last-child td,
+table.data-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1060px) {
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dual-canvas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding-top: 8px;
+    padding-bottom: 0;
+    gap: 6px 10px;
+  }
+  .brand { flex: 1 1 0; min-width: 0; gap: 7px; }
+  .brand-title {
+    font-size: 0.9375rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .back-link { padding: 5px 9px; }
+  .tab-nav {
+    order: 3;
+    width: 100%;
+    min-height: 44px;
+    border-top: 1px solid var(--border);
+    margin-inline: -14px;
+    padding-inline: 10px;
+  }
+  .tab-btn { padding: 0 10px; }
+  .canvas-wrap.h-vec { height: 310px; }
+  .canvas-wrap.h-wave { height: 290px; }
+  .canvas-wrap.h-timing { height: 430px; }
+  .canvas-wrap.h-step { height: 270px; }
+  .canvas-wrap.h-iv { height: 210px; }
+  .byte-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .kv-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12h3l3-7 4 14 3-7h5"/>
+        </svg>
+      </span>
+      <span class="brand-title">FOC · SVPWM 与波峰采样实验台</span>
+    </div>
+
+    <nav class="tab-nav" role="tablist" aria-label="交互实验台切换">
+      <button type="button" class="tab-btn" role="tab" id="tab-svpwm" aria-controls="panel-svpwm" aria-selected="true" data-tab="svpwm">矢量与马鞍波</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-timing" aria-controls="panel-timing" aria-selected="false" data-tab="timing">TIM1 波峰采样碰撞</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-deadtime" aria-controls="panel-deadtime" aria-selected="false" data-tab="deadtime">死区负阻 vs 前馈</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-can" aria-controls="panel-can" aria-selected="false" data-tab="can">CAN 0x401 vs 0x201</button>
+    </nav>
+
+    <a class="back-link" href="../index.html">返回工程主页</a>
+  </div>
+</header>
+
+<main class="workspace">
+  <p class="scope-strip">
+    参数与算法逐项移植自 <strong>foc-joint-servo</strong>（STM32G431CBU6 @ 170 MHz，ARR = 4250，20 kHz）与 <strong>common/can_proto</strong> 纯 C 源码，本页用于浏览器离线机理复现与边界推演，实机录波与逻辑分析仪取证结论请以工程主页及实测日志为准。
+  </p>
+
+  <!-- ==================== TAB 1: SVPWM ==================== -->
+  <section id="panel-svpwm" role="tabpanel" aria-labelledby="tab-svpwm">
+    <div class="panel-head">
+      <h1>空间矢量限幅与七段式马鞍波调制</h1>
+      <p>实时复现 <span class="mono">FOC_InvPark</span>、<span class="mono">FOC_Svpwm_MaxVoltage(Vbus, D_max)</span> 电压圆等比缩回与 Min-Max 零序中点平移，直接在左侧画布拖动电压矢量可观察六扇区切换与 CCR1/2/3 变化。</p>
+    </div>
+
+    <div class="lab-grid">
+      <div class="stage-col">
+        <div class="dual-canvas">
+          <div class="canvas-frame">
+            <div class="frame-bar">
+              <span class="frame-title">α-β 空间电压矢量平面（可拖拽旋转）</span>
+              <span class="frame-hint" id="sv-sector-hint">扇区 I</span>
+            </div>
+            <div class="canvas-wrap h-vec">
+              <canvas id="cv-sv-vec" aria-label="空间电压矢量六边形与线性调制圆"></canvas>
+            </div>
+          </div>
+
+          <div class="canvas-frame">
+            <div class="frame-bar">
+              <span class="frame-title">360° 电周期三相马鞍波与中点零序注入</span>
+              <span class="frame-hint">U / V / W 占空比</span>
+            </div>
+            <div class="canvas-wrap h-wave">
+              <canvas id="cv-sv-wave" aria-label="三相马鞍波占空比曲线"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <dl class="kv-list">
+          <div class="kv-item"><dt>线性内切圆上限 Vbus / √3</dt><dd id="sv-out-vlin">13.86 V</dd></div>
+          <div class="kv-item"><dt>D_max 安全电压圆半径</dt><dd id="sv-out-vsafe">11.09 V</dd></div>
+          <div class="kv-item"><dt>实际合成电压 |V_eff|</dt><dd id="sv-out-veff">6.00 V</dd></div>
+          <div class="kv-item"><dt>TIM1 比较寄存器 CCR1 / CCR2 / CCR3</dt><dd id="sv-out-ccr">2550 / 1700 / 2125</dd></div>
+          <div class="kv-item"><dt>三相占空比 du / dv / dw</dt><dd id="sv-out-duty">0.600 / 0.400 / 0.500</dd></div>
+          <div class="kv-item"><dt>七段式矢量占比 T0 / T1 / T2 / T7</dt><dd id="sv-out-tseg">28% / 22% / 22% / 28%</dd></div>
+        </dl>
+      </div>
+
+      <aside class="ctrl-col">
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><label for="sv-preset">工况预设</label></div>
+          <select id="sv-preset" class="ctrl-select">
+            <option value="linear">24 V 常规运行（Vq = 6.0 V，D_max = 0.90）</option>
+            <option value="dmax">D_max = 0.90 满调制边界（Vq = 11.09 V）</option>
+            <option value="overmod">过调制等比圆限幅（Vq = 14.0 V，D_max = 1.00）</option>
+            <option value="uvp">18 V 欠压门限调制圆收缩（Vq = 9.5 V → 8.31 V）</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <div>
+            <div class="ctrl-label-row"><label for="sv-theta">电角度 θe</label><output id="sv-theta-val" for="sv-theta">30.0°</output></div>
+            <input type="range" id="sv-theta" min="0" max="360" step="0.5" value="30">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="sv-vd">d 轴电压 Vd</label><output id="sv-vd-val" for="sv-vd">0.00 V</output></div>
+            <input type="range" id="sv-vd" min="-8" max="8" step="0.1" value="0">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="sv-vq">q 轴电压 Vq</label><output id="sv-vq-val" for="sv-vq">6.00 V</output></div>
+            <input type="range" id="sv-vq" min="-14" max="14" step="0.1" value="6.0">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="sv-vbus">母线电压 Vbus</label><output id="sv-vbus-val" for="sv-vbus">24.0 V</output></div>
+            <input type="range" id="sv-vbus" min="18" max="32" step="0.5" value="24.0">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="sv-dmax">占空比上限 D_max</label><output id="sv-dmax-val" for="sv-dmax">0.90</output></div>
+            <input type="range" id="sv-dmax" min="0.55" max="1.00" step="0.01" value="0.90">
+          </div>
+          <label class="check-item">
+            <input type="checkbox" id="sv-spin"> 自动慢速旋转电角度 θe
+          </label>
+        </div>
+
+        <div class="ctrl-group">
+          <div id="sv-status" class="status-box is-ok">
+            <strong>在线性安全调制圆内</strong>
+            <span>当前最大相占空比低于 D_max，波峰下桥采样窗充足。</span>
+          </div>
+          <ul class="note-list">
+            <li><span class="mono">FOC_Svpwm_MaxVoltage = Vbus / √3 · (2·D_max - 1)</span>，在 24 V、D_max = 0.90 下等于 11.09 V。</li>
+            <li>零序中点平移 <span class="mono">v_mid = 0.5·(v_max + v_min)</span> 将直流母线利用率相比 SPWM 提高 15.47%，与传统七段式六扇区代数等价。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: TIM1 PEAK SAMPLING ==================== -->
+  <section id="panel-timing" role="tabpanel" aria-labelledby="tab-timing" hidden>
+    <div class="panel-head">
+      <h1>TIM1 波峰双 ADC 采样窗口与死区碰撞检查</h1>
+      <p>严格按 STM32G431 <span class="mono">170 MHz / ARR = 4250 / DTG = 85 (500 ns)</span> 与 <span class="mono">ADC1/2 @ 42.5 MHz</span> 注入队列时序建模，验证为什么必须锁死 <span class="mono">D_max = 0.90</span> 且触发源必须选 <span class="mono">OC4REF → TRGO2</span>。</p>
+    </div>
+
+    <div class="lab-grid">
+      <div class="stage-col">
+        <div class="canvas-frame">
+          <div class="frame-bar">
+            <span class="frame-title" id="tm-canvas-title">TIM1 波峰（t = 0 ns）前后 ±4.0 µs 纳秒级门极与双 ADC 时序</span>
+            <span class="frame-hint">1 TIM1 tick = 5.88 ns · 1 ADC cycle = 23.53 ns</span>
+          </div>
+          <div class="canvas-wrap h-timing">
+            <canvas id="cv-timing" aria-label="TIM1 波峰互补 PWM 与双 ADC 注入采样时序图"></canvas>
+          </div>
+        </div>
+
+        <dl class="kv-list">
+          <div class="kv-item"><dt>最高相比较值 CCRx</dt><dd id="tm-out-ccr">3825 / 4250</dd></div>
+          <div class="kv-item"><dt>下桥导通建立窗（波峰前）</dt><dd id="tm-out-pre">+2.00 µs</dd></div>
+          <div class="kv-item"><dt>W 相 S&amp;H 结束余量（相对 +600 ns）</dt><dd id="tm-out-margin">+1.90 µs</dd></div>
+          <div class="kv-item"><dt>ADC2 JEOS 中断触发时刻</dt><dd id="tm-out-jeos">+1.86 µs (47.5 cyc Vbus)</dd></div>
+        </dl>
+      </div>
+
+      <aside class="ctrl-col">
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><label for="tm-preset">典型边界场景</label></div>
+          <select id="tm-preset" class="ctrl-select">
+            <option value="safe">安全基线：D_max = 0.90（W 相余量 +1.90 µs）</option>
+            <option value="warn">临界预警：占空比 0.955（峰前下桥建立不足）</option>
+            <option value="collide">采样撞窗：占空比 0.985（开关沿撞穿 W 相 S&amp;H）</option>
+            <option value="moe0">封波活检：BDTR.MOE = 0（功率管全关，TRGO2 持续采样）</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <div>
+            <div class="ctrl-label-row"><label for="tm-duty">最高相占空比 d_peak</label><output id="tm-duty-val" for="tm-duty">0.900</output></div>
+            <input type="range" id="tm-duty" min="0.500" max="0.995" step="0.005" value="0.900">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="tm-dtg">硬件死区 DTG（170 MHz ticks）</label><output id="tm-dtg-val" for="tm-dtg">85 (500 ns)</output></div>
+            <input type="range" id="tm-dtg" min="50" max="120" step="1" value="85">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label>功率级主输出使能 BDTR.MOE</label></div>
+            <div class="seg-group" role="radiogroup" aria-label="MOE 状态">
+              <label><input type="radio" name="tm-moe" value="1" checked> MOE = 1 开波</label>
+              <label><input type="radio" name="tm-moe" value="0"> MOE = 0 封波</label>
+            </div>
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label>时间轴视窗</label></div>
+            <div class="seg-group" role="radiogroup" aria-label="时序缩放">
+              <label><input type="radio" name="tm-zoom" value="peak" checked> 波峰 ±4 µs 放大</label>
+              <label><input type="radio" name="tm-zoom" value="full"> 完整 50 µs + ISR</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div id="tm-status" class="status-box is-ok">
+            <strong>采样窗口安全</strong>
+            <span>波峰前后下桥稳定导通，ADC1 Rank 2 W 相 [447, 600] ns 采样保持窗无开关沿干扰。</span>
+          </div>
+          <ul class="note-list">
+            <li><span class="mono">OC4REF (CCR4 = 4249)</span> 位于 MOE 门控之前，封波时仍维持 20 kHz 采样观测母线恢复。</li>
+            <li>ADC1 先采 U（6.5 cyc，0～153 ns）再串行采 W（6.5 cyc，<strong>447～600 ns</strong>），因此高占空比下 <strong>W 相最先被下降沿撞穿</strong>。</li>
+            <li>ADC2 Rank 2 采母线高阻分压（75 kΩ / 3 kΩ）刻意拉长到 <strong>47.5 cyc（1.12 µs）</strong>，防止采样保持电容跨通道串扰。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: DEAD-TIME NEGATIVE RESISTANCE ==================== -->
+  <section id="panel-deadtime" role="tabpanel" aria-labelledby="tab-deadtime" hidden>
+    <div class="panel-head">
+      <h1>死区实测判向负阻自激 vs 指令电流前馈对比</h1>
+      <p>基于 42EM64 实板辨识参数（<span class="mono">R_eff = 0.317 Ω，L_eff = 350 µH，V_dead_d = 0.29 V</span>）执行 256 拍（12.8 ms @ 20 kHz）离散闭环仿真，对比实测电流判向引入负电阻与指令前馈零极点对消的本质差异。</p>
+    </div>
+
+    <div class="lab-grid">
+      <div class="stage-col">
+        <div class="canvas-frame">
+          <div class="frame-bar">
+            <span class="frame-title" id="dt-wave-title">20 kHz d 轴电流时域响应（256 帧，前 32 帧稳态前导）</span>
+            <span class="frame-hint">含 1 拍控制延时与采样噪声</span>
+          </div>
+          <div class="canvas-wrap h-step">
+            <canvas id="cv-dt-step" aria-label="三种死区补偿与 PI 参数方案的电流响应对比图"></canvas>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <div class="frame-bar">
+            <span class="frame-title">过零区等效增量电阻（V_net 对 i 的静态斜率）</span>
+            <span class="frame-hint">红区斜率为负，触发局部正反馈</span>
+          </div>
+          <div class="canvas-wrap h-iv">
+            <canvas id="cv-dt-iv" aria-label="死区负电阻斜率机理示意图"></canvas>
+          </div>
+        </div>
+
+        <dl class="kv-list">
+          <div class="kv-item"><dt>实测判向过零等效负阻 R_neg</dt><dd id="dt-out-rneg" class="is-danger">-3.67 Ω</dd></div>
+          <div class="kv-item"><dt>总增量电阻 R_eff + R_neg</dt><dd id="dt-out-rnet" class="is-danger">-3.35 Ω (正反馈)</dd></div>
+          <div class="kv-item"><dt>无补偿 + 80 µH 旧 PI 指标</dt><dd id="dt-out-m1">超调 12.6% · 上升 1.50 ms</dd></div>
+          <div class="kv-item"><dt>指令前馈 + 350 µH 重整定指标</dt><dd id="dt-out-m3" class="is-ok">超调 3.5% · 上升 0.55 ms</dd></div>
+        </dl>
+      </div>
+
+      <aside class="ctrl-col">
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><label>测试工况切换</label></div>
+          <div class="seg-group" role="radiogroup" aria-label="死区仿真工况">
+            <label><input type="radio" name="dt-case" value="zero" checked> 0.0 A 零电流锁轴</label>
+            <label><input type="radio" name="dt-case" value="step"> 0 → +1.0 A 阶跃</label>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div>
+            <div class="ctrl-label-row"><label for="dt-ith">过零斜坡阈值 i_thresh</label><output id="dt-ith-val" for="dt-ith">0.08 A</output></div>
+            <input type="range" id="dt-ith" min="0.02" max="0.20" step="0.01" value="0.08">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="dt-vleg">单桥臂补偿电压 V_leg</label><output id="dt-vleg-val" for="dt-vleg">0.22 V (Vd=0.29 V)</output></div>
+            <input type="range" id="dt-vleg" min="0.00" max="0.40" step="0.01" value="0.22">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="dt-noise">ADC 采样底噪幅值</label><output id="dt-noise-val" for="dt-noise">±0.045 A</output></div>
+            <input type="range" id="dt-noise" min="0.000" max="0.080" step="0.005" value="0.045">
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><label>显示曲线对照</label></div>
+          <div class="check-row">
+            <label class="check-item"><input type="checkbox" id="dt-show-1" checked><span class="swatch" style="background:#526375"></span> 无补偿 + 80 µH 旧 PI</label>
+            <label class="check-item"><input type="checkbox" id="dt-show-2" checked><span class="swatch" style="background:#BE123C"></span> 实测电流判向补偿</label>
+            <label class="check-item"><input type="checkbox" id="dt-show-3" checked><span class="swatch" style="background:#0F5C66"></span> 指令前馈 + 350 µH PI</label>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div id="dt-status" class="status-box is-danger">
+            <strong>实测电流判向触发过零负阻自激</strong>
+            <span>斜坡增益高于相电阻与 Kp 之和，采样噪声经正反馈放大成过零极限环抖动；指令前馈彻底切断该反馈通路。</span>
+          </div>
+          <ul class="note-list">
+            <li>旧参数按手册 80 µH 算得 <span class="mono">Kp = 0.251, Ki = 723</span>，零极点失配且过死区靠积分硬顶，阶跃超调大。</li>
+            <li>实测辨识 350 µH 后重算 <span class="mono">Kp = 1.15, Ki = 996</span>，叠加 <span class="mono">i_ref_abc</span> 前馈在第 0 拍即抵消死区压降。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: CAN 0x401 vs 0x201 ==================== -->
+  <section id="panel-can" role="tabpanel" aria-labelledby="tab-can" hidden>
+    <div class="panel-head">
+      <h1>经典 CAN 位置帧（0x401）与 MIT 紧凑帧（0x201）逐位编解码</h1>
+      <p>采用单精度浮点（<span class="mono">Math.fround</span>）逐位移植 <span class="mono">common/can_proto/motion_can_proto.c</span> 的编解码函数，直观对比小端定标多圈位置帧、大端 64-bit 跨字节位打包阻抗帧与 <span class="mono">0x181</span> 反馈饱和边界。</p>
+    </div>
+
+    <div class="lab-grid">
+      <div class="stage-col">
+        <div class="can-cards">
+          <div class="frame-block">
+            <div class="frame-bar">
+              <span class="frame-title">0x401 传统伺服单位置控制帧（DLC = 8，小端字节序）</span>
+              <span class="frame-hint mono" id="can-401-status">MOTION_CAN_OK</span>
+            </div>
+            <div class="frame-body">
+              <div class="byte-grid" id="can-401-bytes"></div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch" style="background:#0F5C66"></span> B0: seq (8b)</span>
+                <span class="legend-item"><span class="swatch" style="background:#526375"></span> B1: ver 0x10 (8b)</span>
+                <span class="legend-item"><span class="swatch" style="background:#1D4ED8"></span> B2..5: int32_le mrad (±1000 rad)</span>
+                <span class="legend-item"><span class="swatch" style="background:#156D43"></span> B6..7: uint16_le 0.01 rad/s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame-block">
+            <div class="frame-bar">
+              <span class="frame-title">0x201 MIT 64-bit 力位混合紧凑帧（DLC = 8，大端跨字节位打包）</span>
+              <span class="frame-hint mono" id="can-201-status">MOTION_CAN_OK</span>
+            </div>
+            <div class="frame-body">
+              <div class="byte-grid" id="can-201-bytes"></div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch" style="background:#1D4ED8"></span> p_des 16b (±12.5 rad)</span>
+                <span class="legend-item"><span class="swatch" style="background:#156D43"></span> v_des 12b (±45 rad/s)</span>
+                <span class="legend-item"><span class="swatch" style="background:#8F5206"></span> Kp 12b (0～10)</span>
+                <span class="legend-item"><span class="swatch" style="background:#6D28D9"></span> Kd 12b (0～2)</span>
+                <span class="legend-item"><span class="swatch" style="background:#BE123C"></span> Iq_ff 12b (±3 A)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">字段</th>
+                <th scope="col">输入物理值</th>
+                <th scope="col">量化编码值</th>
+                <th scope="col">解包回读值</th>
+                <th scope="col">单步分辨率 / 量化误差</th>
+              </tr>
+            </thead>
+            <tbody id="can-quant-tbody"></tbody>
+          </table>
+        </div>
+
+        <dl class="kv-list">
+          <div class="kv-item"><dt>0x181 反馈 pos_mrad (int16_t)</dt><dd id="can-out-fb">3142 mrad (未饱和)</dd></div>
+          <div class="kv-item"><dt>MIT 合成期望电流 iq_cmd（限幅 ±2.2 A）</dt><dd id="can-out-iq">1.250 A</dd></div>
+        </dl>
+      </div>
+
+      <aside class="ctrl-col">
+        <div class="ctrl-group">
+          <div class="ctrl-label-row"><label for="can-preset">报文测试预设</label></div>
+          <select id="can-preset" class="ctrl-select">
+            <option value="normal">常规关节柔顺指令（p = +3.142 rad，Kp = 2.5，Kd = 0.15）</option>
+            <option value="multiturn">多圈越界对照（p = +40.000 rad：0x401 合法 / 0x201 拒收 / 0x181 饱和）</option>
+            <option value="damping">零刚度纯阻尼 + 重力前馈（Kp = 0，Kd = 0.40，Iq_ff = +0.25 A）</option>
+            <option value="edge">MIT 边界极值打包（p = -12.5 rad，v = +45 rad/s，Kp = 10）</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <div>
+            <div class="ctrl-label-row"><label for="can-pos">目标位置 p_des</label><output id="can-pos-val" for="can-pos">+3.142 rad</output></div>
+            <input type="range" id="can-pos" min="-50" max="50" step="0.002" value="3.142">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="can-vel">目标速度 / 限速 v_des</label><output id="can-vel-val" for="can-vel">+6.00 rad/s</output></div>
+            <input type="range" id="can-vel" min="-45" max="45" step="0.1" value="6.0">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="can-kp">MIT 位置刚度 Kp</label><output id="can-kp-val" for="can-kp">2.500</output></div>
+            <input type="range" id="can-kp" min="0" max="10" step="0.05" value="2.5">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="can-kd">MIT 速度阻尼 Kd</label><output id="can-kd-val" for="can-kd">0.150</output></div>
+            <input type="range" id="can-kd" min="0" max="2" step="0.01" value="0.15">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="can-iqff">MIT 前馈电流 Iq_ff</label><output id="can-iqff-val" for="can-iqff">+0.200 A</output></div>
+            <input type="range" id="can-iqff" min="-3" max="3" step="0.02" value="0.20">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="can-pact">模拟当前实测角 p_act</label><output id="can-pact-val" for="can-pact">+2.800 rad</output></div>
+            <input type="range" id="can-pact" min="-12.5" max="12.5" step="0.01" value="2.80">
+          </div>
+          <div>
+            <div class="ctrl-label-row"><label for="can-seq">0x401 滚码 seq</label><output id="can-seq-val" for="can-seq">42 (0x2A)</output></div>
+            <input type="range" id="can-seq" min="0" max="255" step="1" value="42">
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div id="can-status" class="status-box is-ok">
+            <strong>双协议均在合法范围内</strong>
+            <span>0x401 支持 ±1000 rad 多圈定位；0x201 在单帧 8 字节内完成 5 路变刚度参数同步下发。</span>
+          </div>
+          <ul class="note-list">
+            <li><strong>边界说明</strong>：协议编解码与六态机已在电脑端单元测试通过；v1.0 真机已完成 <span class="mono">0x401</span> 位置闭环实测，v2.0 摆臂 Kt 标定与力矩域 MIT（<span class="mono">0x211</span>）推进中。</li>
+            <li><span class="mono">0x401</span> 限速字段要求 0 或 0.10～209.44 rad/s（无符号），此处取 <span class="mono">|v_des|</span> 映射。</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+(function () {
+  const INV_SQRT3 = 0.577350269;
+  const SQRT3_DIV2 = 0.866025404;
+  const PWM_ARR = 4250;
+  const TIM1_CLK_MHZ = 170.0;
+  const ADC_CLK_MHZ = 42.5;
+  const ADC_CYC_NS = 1000.0 / ADC_CLK_MHZ; // 23.5294 ns
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (id) => document.getElementById(id);
+
+  function clamp(x, lo, hi) {
+    return x < lo ? lo : (x > hi ? hi : x);
+  }
+
+  function setupCanvas(canvas) {
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2.5));
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width));
+    const h = Math.max(160, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // ==================== EXACT C PORT: FOC_Svpwm ====================
+  function focSvpwmMaxVoltage(vbus, dMax) {
+    if (!Number.isFinite(vbus) || !Number.isFinite(dMax) || vbus < 1.0 || dMax <= 0.5 || dMax > 1.0) {
+      return 0.0;
+    }
+    return vbus * INV_SQRT3 * (2.0 * dMax - 1.0);
+  }
+
+  function focSvpwm(alpha, beta, vbus) {
+    if (!Number.isFinite(alpha) || !Number.isFinite(beta) || !Number.isFinite(vbus) || vbus < 1.0) {
+      return { du: 0.5, dv: 0.5, dw: 0.5, vMid: 0, va: 0, vb: 0, vc: 0 };
+    }
+    const vMaxLin = vbus * INV_SQRT3;
+    const mag = Math.hypot(alpha, beta);
+    if (mag > vMaxLin && mag > 1e-9) {
+      const s = vMaxLin / mag;
+      alpha *= s;
+      beta *= s;
+    }
+    const va = alpha;
+    const vb = -0.5 * alpha + SQRT3_DIV2 * beta;
+    const vc = -0.5 * alpha - SQRT3_DIV2 * beta;
+    const vMax = Math.max(va, vb, vc);
+    const vMin = Math.min(va, vb, vc);
+    const vMid = 0.5 * (vMax + vMin);
+    const invVbus = 1.0 / vbus;
+    return {
+      du: clamp(0.5 + (va - vMid) * invVbus, 0, 1),
+      dv: clamp(0.5 + (vb - vMid) * invVbus, 0, 1),
+      dw: clamp(0.5 + (vc - vMid) * invVbus, 0, 1),
+      vMid,
+      va,
+      vb,
+      vc,
+    };
+  }
+
+  // ==================== TAB SWITCHING ====================
+  let activeTab = "svpwm";
+  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+  const tabPanels = {
+    svpwm: $("panel-svpwm"),
+    timing: $("panel-timing"),
+    deadtime: $("panel-deadtime"),
+    can: $("panel-can"),
+  };
+
+  function switchTab(name) {
+    if (!tabPanels[name]) return;
+    activeTab = name;
+    for (const btn of tabBtns) {
+      const on = btn.dataset.tab === name;
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    }
+    for (const [key, panel] of Object.entries(tabPanels)) {
+      panel.hidden = key !== name;
+    }
+    requestAnimationFrame(renderActiveTab);
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // ==================== TAB 1: SVPWM ====================
+  const svState = {
+    thetaDeg: 30.0,
+    vd: 0.0,
+    vq: 6.0,
+    vbus: 24.0,
+    dMax: 0.90,
+    spin: false,
+  };
+
+  const SV_PRESETS = {
+    linear:  { thetaDeg: 30, vd: 0.0, vq: 6.0,  vbus: 24.0, dMax: 0.90 },
+    dmax:    { thetaDeg: 45, vd: 0.0, vq: 11.1, vbus: 24.0, dMax: 0.90 },
+    overmod: { thetaDeg: 25, vd: 0.0, vq: 14.0, vbus: 24.0, dMax: 1.00 },
+    uvp:     { thetaDeg: 60, vd: 0.0, vq: 9.5,  vbus: 18.0, dMax: 0.90 },
+  };
+
+  function syncSvInputs() {
+    $("sv-theta").value = String(svState.thetaDeg);
+    $("sv-vd").value = String(svState.vd);
+    $("sv-vq").value = String(svState.vq);
+    $("sv-vbus").value = String(svState.vbus);
+    $("sv-dmax").value = String(svState.dMax);
+    $("sv-theta-val").textContent = svState.thetaDeg.toFixed(1) + "°";
+    $("sv-vd-val").textContent = svState.vd.toFixed(2) + " V";
+    $("sv-vq-val").textContent = svState.vq.toFixed(2) + " V";
+    $("sv-vbus-val").textContent = svState.vbus.toFixed(1) + " V";
+    $("sv-dmax-val").textContent = svState.dMax.toFixed(2);
+  }
+
+  function renderSvpwm() {
+    syncSvInputs();
+    const rad = (svState.thetaDeg * Math.PI) / 180.0;
+    const cosT = Math.cos(rad);
+    const sinT = Math.sin(rad);
+
+    // FOC_InvPark
+    const vaReq = svState.vd * cosT - svState.vq * sinT;
+    const vbReq = svState.vq * cosT + svState.vd * sinT;
+    const vReqMag = Math.hypot(vaReq, vbReq);
+
+    const vLin = svState.vbus * INV_SQRT3;
+    const vSafe = focSvpwmMaxVoltage(svState.vbus, svState.dMax);
+    const vLimit = Math.min(vLin, vSafe);
+
+    let vaEff = vaReq;
+    let vbEff = vbReq;
+    let clipped = false;
+    if (vReqMag > vLimit && vReqMag > 1e-9) {
+      const s = vLimit / vReqMag;
+      vaEff *= s;
+      vbEff *= s;
+      clipped = true;
+    }
+    const vEffMag = Math.hypot(vaEff, vbEff);
+    const sv = focSvpwm(vaEff, vbEff, svState.vbus);
+
+    const vecAngDeg = ((Math.atan2(vbEff, vaEff) * 180.0) / Math.PI + 360.0) % 360.0;
+    const sectorIdx = vEffMag < 1e-4 ? 0 : Math.floor(vecAngDeg / 60.0) % 6;
+    const sectorRoman = ["I", "II", "III", "IV", "V", "VI"][sectorIdx];
+    $("sv-sector-hint").textContent = vEffMag < 1e-4 ? "零矢量中点" : `扇区 ${sectorRoman} (${vecAngDeg.toFixed(1)}°)`;
+
+    // Seven-segment dwell ratios from sorted duties
+    const sorted = [sv.du, sv.dv, sv.dw].sort((a, b) => a - b);
+    const t0Half = (1.0 - sorted[2]) * 0.5;
+    const t7Half = sorted[0] * 0.5;
+    const tA = sorted[2] - sorted[1];
+    const tB = sorted[1] - sorted[0];
+    const t0Pct = ((1.0 - sorted[2]) * 100).toFixed(1);
+    const t7Pct = (sorted[0] * 100).toFixed(1);
+    const t1Pct = (tA * 100).toFixed(1);
+    const t2Pct = (tB * 100).toFixed(1);
+
+    const ccr1 = Math.round(sv.du * PWM_ARR);
+    const ccr2 = Math.round(sv.dv * PWM_ARR);
+    const ccr3 = Math.round(sv.dw * PWM_ARR);
+
+    $("sv-out-vlin").textContent = `${vLin.toFixed(2)} V`;
+    $("sv-out-vsafe").textContent = `${vSafe.toFixed(2)} V`;
+    $("sv-out-veff").textContent = clipped
+      ? `${vEffMag.toFixed(2)} V (原 ${vReqMag.toFixed(2)} V 限幅)`
+      : `${vEffMag.toFixed(2)} V`;
+    $("sv-out-veff").className = clipped ? "is-warn" : "";
+    $("sv-out-ccr").textContent = `${ccr1} / ${ccr2} / ${ccr3}`;
+    $("sv-out-duty").textContent = `${sv.du.toFixed(3)} / ${sv.dv.toFixed(3)} / ${sv.dw.toFixed(3)}`;
+    $("sv-out-tseg").textContent = `${t0Pct}% / ${t1Pct}% / ${t2Pct}% / ${t7Pct}%`;
+
+    const statusBox = $("sv-status");
+    const maxDuty = sorted[2];
+    if (svState.dMax > 0.95 && maxDuty > 0.95) {
+      statusBox.className = "status-box is-danger";
+      statusBox.innerHTML = `<strong>高占空比接近采样红线（max d = ${maxDuty.toFixed(3)}）</strong><span>单侧下桥窗口仅余 ${((1 - maxDuty) * 25).toFixed(2)} µs，可能压缩 W 相下桥采样建立时间，请切到「TIM1 波峰采样碰撞」核查。</span>`;
+    } else if (clipped) {
+      statusBox.className = "status-box is-warn";
+      statusBox.innerHTML = `<strong>触发电压圆等比限幅（方向角严格保持）</strong><span>指令幅值 ${vReqMag.toFixed(2)} V 超过当前上限 ${vLimit.toFixed(2)} V，沿原相位缩回圆周，不扭曲电压矢量方向。</span>`;
+    } else {
+      statusBox.className = "status-box is-ok";
+      statusBox.innerHTML = `<strong>位于线性安全调制圆内</strong><span>三相最大占空比 ${maxDuty.toFixed(3)} ≤ ${svState.dMax.toFixed(2)}，零矢量 T0/T7 居中对称分布（单边 ${(t0Half * 50).toFixed(2)} / ${(t7Half * 50).toFixed(2)} µs）。</span>`;
+    }
+
+    drawSvVectorCanvas(vaReq, vbReq, vaEff, vbEff, vLin, vSafe, rad, sectorIdx, clipped);
+    drawSvWaveCanvas(vEffMag, vReqMag > 1e-4 ? Math.atan2(svState.vq, svState.vd) : 0, svState.thetaDeg, sv);
+  }
+
+  function drawSvVectorCanvas(vaReq, vbReq, vaEff, vbEff, vLin, vSafe, thetaRad, sectorIdx, clipped) {
+    const { ctx, w, h } = setupCanvas($("cv-sv-vec"));
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.49;
+    const vHex = (2.0 / 3.0) * svState.vbus;
+    const R = Math.min(w * 0.34, h * 0.35);
+    const pxPerV = R / vHex;
+
+    // Subtle grid axes
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(16, cy); ctx.lineTo(w - 16, cy);
+    ctx.moveTo(cx, 18); ctx.lineTo(cx, h - 18);
+    ctx.stroke();
+
+    // Active sector highlight wedge
+    const a0 = -sectorIdx * (Math.PI / 3);
+    const a1 = -(sectorIdx + 1) * (Math.PI / 3);
+    ctx.fillStyle = "rgba(15, 92, 102, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(a0), cy + R * Math.sin(a0));
+    ctx.lineTo(cx + R * Math.cos(a1), cy + R * Math.sin(a1));
+    ctx.closePath();
+    ctx.fill();
+
+    // Hexagon & basic vectors
+    ctx.strokeStyle = "#94A3B8";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = -i * (Math.PI / 3);
+      const vx = cx + R * Math.cos(ang);
+      const vy = cy + R * Math.sin(ang);
+      if (i === 0) ctx.moveTo(vx, vy);
+      else ctx.lineTo(vx, vy);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1;
+    const states = ["V1(100)", "V2(110)", "V3(010)", "V4(011)", "V5(001)", "V6(101)"];
+    ctx.font = "600 12px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = "#526375";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < 6; i++) {
+      const ang = -i * (Math.PI / 3);
+      const vx = cx + R * Math.cos(ang);
+      const vy = cy + R * Math.sin(ang);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(vx, vy);
+      ctx.stroke();
+      const lx = cx + (R + 22) * Math.cos(ang);
+      const ly = cy + (R + 18) * Math.sin(ang);
+      ctx.fillText(states[i], lx, ly);
+    }
+
+    // Inscribed linear circle Vbus / sqrt(3)
+    ctx.strokeStyle = "#64748B";
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, vLin * pxPerV, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // D_max safe circle
+    ctx.strokeStyle = "#0F5C66";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(cx, cy, vSafe * pxPerV, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating d-q axes
+    const dqLen = R * 0.66;
+    const dx = Math.cos(thetaRad), dy = -Math.sin(thetaRad);
+    const qx = -Math.sin(thetaRad), qy = -Math.cos(thetaRad);
+    ctx.strokeStyle = "#94A3B8";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(cx + dqLen * dx, cy + dqLen * dy);
+    ctx.moveTo(cx, cy); ctx.lineTo(cx + dqLen * qx, cy + dqLen * qy);
+    ctx.stroke();
+    ctx.fillStyle = "#3B4A5A";
+    ctx.fillText("d", cx + (dqLen + 11) * dx, cy + (dqLen + 11) * dy);
+    ctx.fillText("q", cx + (dqLen + 11) * qx, cy + (dqLen + 11) * qy);
+
+    // Requested vector (if clipped)
+    const ex = cx + vaEff * pxPerV;
+    const ey = cy - vbEff * pxPerV;
+    if (clipped) {
+      const rx = cx + vaReq * pxPerV;
+      const ry = cy - vbReq * pxPerV;
+      ctx.strokeStyle = "#8F5206";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(rx, ry);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#8F5206";
+      ctx.beginPath();
+      ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Effective vector arrow
+    ctx.strokeStyle = "#0F5C66";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    const vMagPx = Math.hypot(ex - cx, ey - cy);
+    if (vMagPx > 8) {
+      const ang = Math.atan2(ey - cy, ex - cx);
+      ctx.fillStyle = "#0F5C66";
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - 10 * Math.cos(ang - 0.36), ey - 10 * Math.sin(ang - 0.36));
+      ctx.lineTo(ex - 10 * Math.cos(ang + 0.36), ey - 10 * Math.sin(ang + 0.36));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Legend at bottom-left
+    ctx.textAlign = "left";
+    ctx.font = "500 12px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = "#526375";
+    ctx.fillText(`实线圆：D_max (${vSafe.toFixed(2)} V)   虚线圆：Vbus/√3 (${vLin.toFixed(2)} V)`, 12, h - 12);
+  }
+
+  function drawSvWaveCanvas(vEffMag, phaseOffsetRad, curThetaDeg, curSv) {
+    const { ctx, w, h } = setupCanvas($("cv-sv-wave"));
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 44, padR = 16, padT = 26, padB = 34;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const toX = (deg) => padL + (deg / 360.0) * pw;
+    const toY = (d) => padT + (1.0 - d) * ph;
+
+    // Grid
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 1;
+    ctx.font = "500 12px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = "#526375";
+    for (const yv of [0, 0.25, 0.5, 0.75, 1.0]) {
+      const y = toY(yv);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(yv.toFixed(2), padL - 6, y);
+    }
+    for (let deg = 0; deg <= 360; deg += 60) {
+      const x = toX(deg);
+      ctx.beginPath();
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + ph);
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(deg + "°", x, padT + ph + 8);
+    }
+
+    // D_max and 1 - D_max guard bands
+    const yHi = toY(svState.dMax);
+    const yLo = toY(1.0 - svState.dMax);
+    ctx.fillStyle = "rgba(190, 18, 60, 0.06)";
+    ctx.fillRect(padL, padT, pw, yHi - padT);
+    ctx.fillRect(padL, yLo, pw, padT + ph - yLo);
+    ctx.strokeStyle = "#BE123C";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, yHi); ctx.lineTo(w - padR, yHi);
+    ctx.moveTo(padL, yLo); ctx.lineTo(w - padR, yLo);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Compute 360-deg curves
+    const ptsU = [], ptsV = [], ptsW = [], ptsZ = [];
+    const steps = 180;
+    for (let i = 0; i <= steps; i++) {
+      const deg = (i / steps) * 360.0;
+      const ang = (deg * Math.PI) / 180.0 + phaseOffsetRad;
+      const sv = focSvpwm(vEffMag * Math.cos(ang), vEffMag * Math.sin(ang), svState.vbus);
+      const x = toX(deg);
+      ptsU.push([x, toY(sv.du)]);
+      ptsV.push([x, toY(sv.dv)]);
+      ptsW.push([x, toY(sv.dw)]);
+      ptsZ.push([x, toY(0.5 - sv.vMid / svState.vbus)]);
+    }
+
+    const drawLine = (pts, color, width, dash) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    drawLine(ptsZ, "#94A3B8", 1.3, [3, 3]);
+    drawLine(ptsU, "#0F5C66", 2.1);
+    drawLine(ptsV, "#1D4ED8", 2.1);
+    drawLine(ptsW, "#8F5206", 2.1);
+
+    // Current theta cursor
+    const cx = toX(curThetaDeg);
+    ctx.strokeStyle = "#0F172A";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx, padT);
+    ctx.lineTo(cx, padT + ph);
+    ctx.stroke();
+
+    const dots = [
+      [curSv.du, "#0F5C66"],
+      [curSv.dv, "#1D4ED8"],
+      [curSv.dw, "#8F5206"],
+    ];
+    for (const [d, col] of dots) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(cx, toY(d), 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Inline legend at top
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    const items = [
+      ["du (U)", "#0F5C66"],
+      ["dv (V)", "#1D4ED8"],
+      ["dw (W)", "#8F5206"],
+      ["零序偏移", "#64748B"],
+      ["D_max 边界", "#BE123C"],
+    ];
+    let lx = padL;
+    for (const [label, col] of items) {
+      ctx.fillStyle = col;
+      ctx.fillRect(lx, 11, 10, 3);
+      ctx.fillStyle = "#3B4A5A";
+      ctx.fillText(label, lx + 14, 13);
+      lx += ctx.measureText(label).width + 26;
+    }
+  }
+
+  // Vector canvas pointer dragging
+  (function bindVectorDrag() {
+    const cv = $("cv-sv-vec");
+    let dragging = false;
+    function updateFromPointer(e) {
+      const rect = cv.getBoundingClientRect();
+      const cx = rect.width * 0.5;
+      const cy = rect.height * 0.49;
+      const dx = e.clientX - rect.left - cx;
+      const dy = -(e.clientY - rect.top - cy);
+      const R = Math.min(rect.width * 0.34, rect.height * 0.35);
+      const vHex = (2.0 / 3.0) * svState.vbus;
+      const vMag = clamp((Math.hypot(dx, dy) / R) * vHex, 0, 14);
+      const angDeg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+      svState.thetaDeg = (angDeg - 90 + 360) % 360;
+      svState.vd = 0;
+      svState.vq = Math.round(vMag * 10) / 10;
+      renderSvpwm();
+    }
+    cv.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      cv.setPointerCapture(e.pointerId);
+      updateFromPointer(e);
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (dragging) updateFromPointer(e);
+    });
+    const endDrag = () => { dragging = false; };
+    cv.addEventListener("pointerup", endDrag);
+    cv.addEventListener("pointercancel", endDrag);
+  })();
+
+  $("sv-preset").addEventListener("change", (e) => {
+    const p = SV_PRESETS[e.target.value];
+    if (!p) return;
+    Object.assign(svState, p);
+    renderSvpwm();
+  });
+  $("sv-theta").addEventListener("input", (e) => { svState.thetaDeg = parseFloat(e.target.value); renderSvpwm(); });
+  $("sv-vd").addEventListener("input", (e) => { svState.vd = parseFloat(e.target.value); renderSvpwm(); });
+  $("sv-vq").addEventListener("input", (e) => { svState.vq = parseFloat(e.target.value); renderSvpwm(); });
+  $("sv-vbus").addEventListener("input", (e) => { svState.vbus = parseFloat(e.target.value); renderSvpwm(); });
+  $("sv-dmax").addEventListener("input", (e) => { svState.dMax = parseFloat(e.target.value); renderSvpwm(); });
+  $("sv-spin").addEventListener("change", (e) => {
+    svState.spin = e.target.checked && !REDUCED_MOTION;
+    if (REDUCED_MOTION) e.target.checked = false;
+  });
+
+  // ==================== TAB 2: TIM1 PEAK SAMPLING ====================
+  const tmState = {
+    duty: 0.900,
+    dtg: 85,
+    moe: 1,
+    zoom: "peak",
+  };
+
+  const TM_PRESETS = {
+    safe:    { duty: 0.900, dtg: 85, moe: 1, zoom: "peak" },
+    warn:    { duty: 0.955, dtg: 85, moe: 1, zoom: "peak" },
+    collide: { duty: 0.985, dtg: 85, moe: 1, zoom: "peak" },
+    moe0:    { duty: 0.900, dtg: 85, moe: 0, zoom: "peak" },
+  };
+
+  function syncTmInputs() {
+    $("tm-duty").value = tmState.duty.toFixed(3);
+    $("tm-dtg").value = String(tmState.dtg);
+    const dtNs = (tmState.dtg / TIM1_CLK_MHZ) * 1000.0;
+    $("tm-duty-val").textContent = tmState.duty.toFixed(3);
+    $("tm-dtg-val").textContent = `${tmState.dtg} (${dtNs.toFixed(0)} ns)`;
+    document.querySelectorAll('input[name="tm-moe"]').forEach((r) => { r.checked = Number(r.value) === tmState.moe; });
+    document.querySelectorAll('input[name="tm-zoom"]').forEach((r) => { r.checked = r.value === tmState.zoom; });
+  }
+
+  function renderTiming() {
+    syncTmInputs();
+    const dtNs = (tmState.dtg / TIM1_CLK_MHZ) * 1000.0;
+    const ccr = Math.round(tmState.duty * PWM_ARR);
+    const halfLowNs = (1.0 - tmState.duty) * 25000.0; // ns before/after peak
+    const tOffUp = -halfLowNs;
+    const tLowOn = tOffUp + dtNs;
+    const tLowOff = halfLowNs;
+    const tHighOn = tLowOff + dtNs;
+    const lowConducts = tLowOff > tLowOn;
+
+    // ADC timings from TRGO2 (~ -5.88 ns, referenced at 0 ns)
+    const uShEnd = 6.5 * ADC_CYC_NS;      // 153 ns
+    const uConvEnd = 19.0 * ADC_CYC_NS;   // 447 ns
+    const wShStart = uConvEnd;            // 447 ns
+    const wShEnd = wShStart + 6.5 * ADC_CYC_NS; // 600 ns
+    const wConvEnd = 38.0 * ADC_CYC_NS;   // 894 ns
+    const vbusShEnd = uConvEnd + 47.5 * ADC_CYC_NS; // 1565 ns
+    const jeosNs = uConvEnd + 60.0 * ADC_CYC_NS;    // 1859 ns
+
+    const preSettleNs = lowConducts ? Math.max(0, -tLowOn) : 0;
+    const wMarginNs = lowConducts ? (tLowOff - wShEnd) : -9999;
+
+    $("tm-out-ccr").textContent = `${ccr} / ${PWM_ARR}`;
+    $("tm-out-pre").textContent = tmState.moe === 0
+      ? "MOE = 0（封波态）"
+      : (lowConducts ? `${(preSettleNs / 1000).toFixed(2)} µs` : "0.00 µs（下管未导通）");
+    $("tm-out-margin").textContent = tmState.moe === 0
+      ? "MOE = 0（采样活检）"
+      : (lowConducts ? `${wMarginNs >= 0 ? "+" : ""}${(wMarginNs / 1000).toFixed(2)} µs` : "严重撞穿");
+    $("tm-out-jeos").textContent = `+${(jeosNs / 1000).toFixed(2)} µs (47.5 cyc Vbus)`;
+
+    const statusBox = $("tm-status");
+    const preEl = $("tm-out-pre");
+    const mEl = $("tm-out-margin");
+    preEl.className = "";
+    mEl.className = "";
+
+    let collision = false;
+    if (tmState.moe === 0) {
+      statusBox.className = "status-box is-ok";
+      statusBox.innerHTML = `<strong>MOE = 0 封波态：功率管关断，双 ADC 持续活检</strong><span>OC4REF (CCR4 = 4249) 位于 MOE 门控之前，即使故障封波也能以 20 kHz 监测母线电压恢复与电流零偏。</span>`;
+    } else if (!lowConducts || wMarginNs < 0 || tLowOn > 0) {
+      collision = true;
+      preEl.className = "is-danger";
+      mEl.className = "is-danger";
+      statusBox.className = "status-box is-danger";
+      if (!lowConducts) {
+        statusBox.innerHTML = `<strong>采样严重撞窗：下桥功率管全程未能导通</strong><span>峰前/峰后低电平总宽 ${(2 * halfLowNs).toFixed(0)} ns 小于死区 ${dtNs.toFixed(0)} ns，电流仅走体二极管或高管直通，三相下桥采样全部失真。</span>`;
+      } else {
+        statusBox.innerHTML = `<strong>采样撞窗危险：下降段翻转撞穿 W 相采样保持窗</strong><span>下管在 +${tLowOff.toFixed(0)} ns 关断，早于 ADC1 Rank 2 W 相 S&amp;H 结束时刻 (+${wShEnd.toFixed(0)} ns)，开关振铃直接灌入电流环。</span>`;
+      }
+    } else if (preSettleNs < 800 || wMarginNs < 400) {
+      preEl.className = "is-warn";
+      mEl.className = "is-warn";
+      statusBox.className = "status-box is-warn";
+      statusBox.innerHTML = `<strong>低桥运放建立余量紧张（建议维持 D_max ≤ 0.90）</strong><span>峰前下桥建立仅 ${(preSettleNs / 1000).toFixed(2)} µs、峰后距 W 相 S&amp;H 仅余 +${(wMarginNs / 1000).toFixed(2)} µs，栅极延迟与运放建立易引入毛刺。</span>`;
+    } else {
+      preEl.className = "is-ok";
+      mEl.className = "is-ok";
+      statusBox.className = "status-box is-ok";
+      statusBox.innerHTML = `<strong>采样窗口安全（余量充足）</strong><span>峰前下管提前 ${(preSettleNs / 1000).toFixed(2)} µs 导通建立，峰后 W 相 S&amp;H 结束后仍留有 +${(wMarginNs / 1000).toFixed(2)} µs 安全缓冲。</span>`;
+    }
+
+    $("tm-canvas-title").textContent = tmState.zoom === "peak"
+      ? "TIM1 波峰（t = 0 ns）前后 ±4.0 µs 纳秒级门极与双 ADC 时序"
+      : "完整 50 µs PWM 周期（-25～+25 µs）与 G431 快/慢环 ISR 实测时间预算";
+
+    drawTimingCanvas({
+      dtNs, tOffUp, tLowOn, tLowOff, tHighOn, lowConducts,
+      uShEnd, uConvEnd, wShStart, wShEnd, wConvEnd, vbusShEnd, jeosNs, collision,
+    });
+  }
+
+  function drawTimingCanvas(m) {
+    const { ctx, w, h } = setupCanvas($("cv-timing"));
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 104, padR = 18, padT = 24, padB = 30;
+    const pw = w - padL - padR;
+    const tMin = tmState.zoom === "peak" ? -4000 : -25000;
+    const tMax = tmState.zoom === "peak" ? 4000 : 25000;
+    const toX = (ns) => padL + ((ns - tMin) / (tMax - tMin)) * pw;
+
+    const fontSans = getComputedStyle(document.body).fontFamily;
+    ctx.font = "500 12px " + fontSans;
+
+    // Time grid
+    const tickStep = tmState.zoom === "peak" ? 1000 : 5000;
+    for (let t = Math.ceil(tMin / tickStep) * tickStep; t <= tMax; t += tickStep) {
+      const x = toX(t);
+      ctx.strokeStyle = t === 0 ? "#0F5C66" : "#E2E8F0";
+      ctx.lineWidth = t === 0 ? 1.4 : 1;
+      ctx.setLineDash(t === 0 ? [4, 3] : []);
+      ctx.beginPath();
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, h - padB);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = t === 0 ? "#0F5C66" : "#526375";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(t === 0 ? "0 µs (波峰)" : `${(t / 1000).toFixed(0)} µs`, x, h - padB + 7);
+    }
+
+    const rowDefs = tmState.zoom === "peak"
+      ? [
+          { id: "cnt",  label: "TIM1 CNT\n与 CCRx",  y: 28,  h: 64 },
+          { id: "hi",   label: "上管 CHx\n高边门极", y: 106, h: 42 },
+          { id: "lo",   label: "下管 CHxN\n采样通道", y: 162, h: 46 },
+          { id: "trgo", label: "OC4REF\n→ TRGO2",   y: 222, h: 34 },
+          { id: "adc1", label: "ADC1 注入\nU + W 相", y: 272, h: 52 },
+          { id: "adc2", label: "ADC2 注入\nV + Vbus", y: 340, h: 52 },
+        ]
+      : [
+          { id: "cnt",  label: "TIM1 载波\n0→4250→0", y: 28,  h: 60 },
+          { id: "hi",   label: "上管 CHx\n互补 PWM",  y: 100, h: 38 },
+          { id: "lo",   label: "下管 CHxN\n互补 PWM", y: 150, h: 38 },
+          { id: "trgo", label: "TRGO2\n双 ADC",       y: 200, h: 34 },
+          { id: "adc1", label: "ADC1/2\n1.86 µs",     y: 246, h: 44 },
+          { id: "isr",  label: "CPU 预算\n50 µs 周期", y: 306, h: 98 },
+        ];
+
+    // Row dividers & labels
+    for (const r of rowDefs) {
+      ctx.strokeStyle = "#EEF2F6";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, r.y + r.h + 6);
+      ctx.lineTo(w - padR, r.y + r.h + 6);
+      ctx.stroke();
+
+      const lines = r.label.split("\n");
+      ctx.fillStyle = "#3B4A5A";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.font = "600 12px " + fontSans;
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, padL - 10, r.y + r.h * 0.5 + (idx - 0.5) * 15);
+      });
+    }
+
+    const rowMap = Object.fromEntries(rowDefs.map((r) => [r.id, r]));
+
+    // 1. TIM1 CNT triangle + CCR line
+    {
+      const r = rowMap.cnt;
+      const cntMin = tmState.zoom === "peak" ? 3400 : 0;
+      const cntToY = (c) => r.y + r.h - ((c - cntMin) / (PWM_ARR - cntMin)) * r.h;
+      const cAtMin = PWM_ARR * (1.0 - Math.abs(tMin) / 25000.0);
+      const cAtMax = PWM_ARR * (1.0 - Math.abs(tMax) / 25000.0);
+
+      ctx.strokeStyle = "#3B4A5A";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(toX(tMin), cntToY(cAtMin));
+      ctx.lineTo(toX(0), cntToY(PWM_ARR));
+      ctx.lineTo(toX(tMax), cntToY(cAtMax));
+      ctx.stroke();
+
+      const ccrVal = tmState.duty * PWM_ARR;
+      if (ccrVal >= cntMin) {
+        const cy = cntToY(ccrVal);
+        ctx.strokeStyle = "#0F5C66";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, cy);
+        ctx.lineTo(w - padR, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#0F5C66";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(`CCR = ${Math.round(ccrVal)}`, padL + 6, cy - 3);
+      }
+    }
+
+    // Helper for clipped digital waveform
+    function drawRectBand(x1Ns, x2Ns, y, height, fill, stroke) {
+      const a = Math.max(tMin, x1Ns);
+      const b = Math.min(tMax, x2Ns);
+      if (b <= a) return;
+      const x1 = toX(a), x2 = toX(b);
+      ctx.fillStyle = fill;
+      ctx.fillRect(x1, y, x2 - x1, height);
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x1, y, x2 - x1, height);
+      }
+    }
+
+    // 2. High-side CHx & 3. Low-side CHxN + Dead-time bands
+    {
+      const rHi = rowMap.hi;
+      const rLo = rowMap.lo;
+      if (tmState.moe === 0) {
+        drawRectBand(tMin, tMax, rHi.y + rHi.h - 4, 4, "#94A3B8");
+        drawRectBand(tMin, tMax, rLo.y + rLo.h - 4, 4, "#94A3B8");
+        ctx.fillStyle = "#526375";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("MOE = 0：高边 / 低边全部高阻阻断（OSSR/OSSI 生效）", padL + 8, rHi.y + rHi.h * 0.45);
+      } else {
+        // High-side ON: [tMin, tOffUp] and [tHighOn, tMax]
+        drawRectBand(tMin, m.tOffUp, rHi.y + 4, rHi.h - 8, "rgba(29, 78, 216, 0.16)", "#1D4ED8");
+        drawRectBand(m.tHighOn, tMax, rHi.y + 4, rHi.h - 8, "rgba(29, 78, 216, 0.16)", "#1D4ED8");
+        // Dead-time bands across both rows
+        drawRectBand(m.tOffUp, Math.min(m.tLowOn, m.tLowOff), rHi.y + 2, (rLo.y + rLo.h) - rHi.y - 4, "rgba(143, 82, 6, 0.18)");
+        drawRectBand(m.tLowOff, m.tHighOn, rHi.y + 2, (rLo.y + rLo.h) - rHi.y - 4, "rgba(143, 82, 6, 0.18)");
+        // Low-side ON: [tLowOn, tLowOff]
+        if (m.lowConducts) {
+          drawRectBand(m.tLowOn, m.tLowOff, rLo.y + 4, rLo.h - 8, "rgba(21, 109, 67, 0.18)", "#156D43");
+          const xMid = toX(clamp((m.tLowOn + m.tLowOff) * 0.5, tMin + 350, tMax - 350));
+          ctx.fillStyle = "#156D43";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          if (toX(Math.min(tMax, m.tLowOff)) - toX(Math.max(tMin, m.tLowOn)) > 75) {
+            ctx.fillText("下管导通（采样有效）", xMid, rLo.y + rLo.h * 0.5);
+          }
+        } else {
+          ctx.fillStyle = "#BE123C";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("下管脉宽被死区吞没（0 ns）", toX(0), rLo.y + rLo.h * 0.5);
+        }
+      }
+    }
+
+    // 4. TRGO2 pulse at -5.88 ns
+    {
+      const r = rowMap.trgo;
+      const xTrig = toX(0);
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, r.y + r.h - 4);
+      ctx.lineTo(w - padR, r.y + r.h - 4);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0F5C66";
+      ctx.fillRect(xTrig - 2, r.y + 4, 5, r.h - 8);
+      ctx.textBaseline = "middle";
+      if (w < 520) {
+        ctx.textAlign = "right";
+        ctx.fillText("CCR4 = 4249", xTrig - 8, r.y + r.h * 0.45);
+        ctx.textAlign = "left";
+        ctx.fillText("不受 MOE 门控", xTrig + 8, r.y + r.h * 0.45);
+      } else {
+        ctx.textAlign = "left";
+        ctx.fillText("TRGO2 上升沿（CCR4 = 4249，波峰前 1 tick，不受 MOE 门控）", xTrig + 9, r.y + r.h * 0.45);
+      }
+    }
+
+    // 5. ADC1 & ADC2 tracks
+    if (tmState.zoom === "peak") {
+      const r1 = rowMap.adc1;
+      const r2 = rowMap.adc2;
+
+      // ADC1 Rank 1 U
+      drawRectBand(0, m.uShEnd, r1.y + 4, r1.h - 8, "#0F5C66");
+      drawRectBand(m.uShEnd, m.uConvEnd, r1.y + 4, r1.h - 8, "#B2D4D8", "#0F5C66");
+      // ADC1 Rank 2 W
+      drawRectBand(m.wShStart, m.wShEnd, r1.y + 4, r1.h - 8, m.collision ? "#BE123C" : "#156D43");
+      drawRectBand(m.wShEnd, m.wConvEnd, r1.y + 4, r1.h - 8, m.collision ? "#FECDD3" : "#A7DCC0", m.collision ? "#BE123C" : "#156D43");
+
+      ctx.font = "600 12px " + fontSans;
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#0F172A";
+      if (w < 520) {
+        ctx.textAlign = "right";
+        ctx.fillText("U: 0～447 ns", toX(0) - 8, r1.y + r1.h * 0.34);
+        ctx.fillText("W S&H: 447～600", toX(0) - 8, r1.y + r1.h * 0.72);
+      } else {
+        ctx.textAlign = "left";
+        ctx.fillText("U (0～447 ns) → W S&H (447～600 ns)", toX(m.wConvEnd) + 8, r1.y + r1.h * 0.34);
+        ctx.fillStyle = "#526375";
+        ctx.fillText("W 转换完成于 +894 ns（6.5 + 12.5 cyc）", toX(m.wConvEnd) + 8, r1.y + r1.h * 0.72);
+      }
+
+      // Highlight collision vertical zone
+      if (m.collision && tmState.moe === 1) {
+        drawRectBand(Math.min(m.tLowOff, m.wShStart), m.wShEnd, rowMap.lo.y, (r1.y + r1.h) - rowMap.lo.y, "rgba(190, 18, 60, 0.16)", "#BE123C");
+      }
+
+      // ADC2 Rank 1 V & Rank 2 Vbus
+      drawRectBand(0, m.uShEnd, r2.y + 4, r2.h - 8, "#1D4ED8");
+      drawRectBand(m.uShEnd, m.uConvEnd, r2.y + 4, r2.h - 8, "#BFDBFE", "#1D4ED8");
+      drawRectBand(m.uConvEnd, m.vbusShEnd, r2.y + 4, r2.h - 8, "#8F5206");
+      drawRectBand(m.vbusShEnd, m.jeosNs, r2.y + 4, r2.h - 8, "#FDE68A", "#8F5206");
+
+      ctx.fillStyle = "#0F172A";
+      if (w < 520) {
+        ctx.textAlign = "right";
+        ctx.fillText("V: 0～447 ns", toX(0) - 8, r2.y + r2.h * 0.34);
+        ctx.fillText("Vbus→JEOS 1.86µs", toX(0) - 8, r2.y + r2.h * 0.72);
+      } else {
+        ctx.textAlign = "left";
+        ctx.fillText("V (0～447 ns) → Vbus 47.5 cyc", toX(m.jeosNs) + 8, r2.y + r2.h * 0.34);
+        ctx.fillStyle = "#526375";
+        ctx.fillText("ADC2 JEOS 快环中断于 +1.86 µs", toX(m.jeosNs) + 8, r2.y + r2.h * 0.72);
+      }
+    } else {
+      // Full 50 us view
+      const rA = rowMap.adc1;
+      drawRectBand(0, m.jeosNs, rA.y + 6, rA.h - 12, "#0F5C66");
+      ctx.fillStyle = "#0F172A";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("双 ADC 注入采样完成（1.86 µs）", toX(m.jeosNs) + 8, rA.y + rA.h * 0.5);
+
+      // ISR budget track
+      const rI = rowMap.isr;
+      // Fast loop write CCR: 1.86 .. 14.51 us
+      drawRectBand(m.jeosNs, 14510, rI.y + 18, 24, "#0F5C66");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("快环写 CCR 峰值 14.51 µs", toX(m.jeosNs) + 6, rI.y + 30);
+
+      // UEV deadline at 23.2 us (label neatly above bar with zero overlap)
+      const xUev = toX(23200);
+      ctx.strokeStyle = "#8F5206";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xUev, rI.y + 14);
+      ctx.lineTo(xUev, rI.y + 46);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#8F5206";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "top";
+      ctx.fillText("23.2 µs UEV 写载时限", xUev, rI.y + 0);
+
+      // Full ISR incl. 1 kHz slow loop on 0..50 us sub-bar
+      const barY = rI.y + 58;
+      const barH = 26;
+      const toBarX = (us) => padL + (us / 50.0) * pw;
+      ctx.fillStyle = "#EEF2F6";
+      ctx.fillRect(padL, barY, pw, barH);
+      ctx.fillStyle = "#1D4ED8";
+      ctx.fillRect(padL, barY, toBarX(28.08) - padL, barH);
+      ctx.fillStyle = "#0F5C66";
+      ctx.fillRect(padL, barY, toBarX(11.25) - padL, barH);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      if (w >= 560) {
+        ctx.fillText("常规 P95 11.25 µs", padL + 6, barY + barH * 0.5);
+        ctx.fillText("含 1 kHz 慢环 399 万拍 max 28.08 µs", toBarX(11.25) + 6, barY + barH * 0.5);
+        ctx.fillStyle = "#526375";
+        ctx.textAlign = "right";
+        ctx.fillText("周期上限 50.0 µs（余量 21.92 µs）", w - padR - 4, barY + barH * 0.5);
+      } else {
+        ctx.fillText("11.25", padL + 4, barY + barH * 0.5);
+        ctx.fillText("max 28.08 µs", toBarX(11.25) + 4, barY + barH * 0.5);
+        ctx.fillStyle = "#526375";
+        ctx.textAlign = "right";
+        ctx.fillText("50 µs", w - padR - 4, barY + barH * 0.5);
+      }
+    }
+  }
+
+  $("tm-preset").addEventListener("change", (e) => {
+    const p = TM_PRESETS[e.target.value];
+    if (!p) return;
+    Object.assign(tmState, p);
+    renderTiming();
+  });
+  $("tm-duty").addEventListener("input", (e) => { tmState.duty = parseFloat(e.target.value); renderTiming(); });
+  $("tm-dtg").addEventListener("input", (e) => { tmState.dtg = parseInt(e.target.value, 10); renderTiming(); });
+  document.querySelectorAll('input[name="tm-moe"]').forEach((r) => {
+    r.addEventListener("change", () => { tmState.moe = Number(r.value); renderTiming(); });
+  });
+  document.querySelectorAll('input[name="tm-zoom"]').forEach((r) => {
+    r.addEventListener("change", () => { tmState.zoom = r.value; renderTiming(); });
+  });
+
+  // ==================== TAB 3: DEAD-TIME NEGATIVE RESISTANCE ====================
+  const dtState = {
+    mode: "zero",
+    iThresh: 0.08,
+    vLeg: 0.22,
+    noiseAmp: 0.045,
+    show1: true,
+    show2: true,
+    show3: true,
+  };
+
+  // Fixed-seed deterministic pseudo-random noise sequence (256 frames)
+  const NOISE_SEQ = (() => {
+    let seed = 0x51A7E29D;
+    const arr = new Float64Array(256);
+    for (let i = 0; i < 256; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const u1 = (seed / 0xFFFFFFFF) * 2.0 - 1.0;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const u2 = (seed / 0xFFFFFFFF) * 2.0 - 1.0;
+      arr[i] = (u1 + u2) * 0.5;
+    }
+    return arr;
+  })();
+
+  function smoothSign(i, thresh) {
+    if (thresh <= 0) return i > 0 ? 1 : (i < 0 ? -1 : 0);
+    return clamp(i / thresh, -1.0, 1.0);
+  }
+
+  function simulateDeadtimeBranch(cfg) {
+    const N = 256;
+    const PRE = 32;
+    const Ts = 50e-6;
+    const R = 0.317;
+    const L = 350e-6;
+    const vLimit = 6.0;
+    const vDeadD = dtState.vLeg / 0.75; // 0.22 / 0.75 = 0.2933 V
+    const expRL = Math.exp(-(R / L) * Ts);
+
+    const outI = new Float64Array(N);
+    let iTrue = 0.0;
+    let integral = 0.0;
+    let vCmdDelay = 0.0;
+
+    for (let k = 0; k < N; k++) {
+      const iRef = (dtState.mode === "step" && k >= PRE) ? 1.0 : 0.0;
+      const iMeas = iTrue + dtState.noiseAmp * NOISE_SEQ[k];
+      outI[k] = iTrue;
+
+      // Exact FOC_Pi_StepDQ (d-axis)
+      const err = iRef - iMeas;
+      const pTerm = cfg.kp * err;
+      const dInt = cfg.ki * err * Ts;
+      const intNext = integral + dInt;
+      const vReq = pTerm + intNext;
+      const vEff = clamp(vReq, -vLimit, vLimit);
+      const excess = vReq - vEff;
+      if (!((excess > 0 && dInt > 0) || (excess < 0 && dInt < 0))) {
+        integral = intNext;
+      }
+
+      // Dead-time compensation voltage
+      let vComp = 0.0;
+      if (cfg.comp === "meas") {
+        vComp = vDeadD * smoothSign(iMeas, dtState.iThresh);
+      } else if (cfg.comp === "ref") {
+        vComp = vDeadD * smoothSign(iRef, dtState.iThresh);
+      }
+
+      const vInverterCmd = clamp(vEff + vComp, -vLimit, vLimit);
+
+      // Physical plant step with 1.0 Ts ZOH delay + MOSFET Coss zero-current clamping dead-time model
+      // Near zero current (|i| < ~0.22 A), bridge output capacitance smooths switching transition,
+      // so sharp measured-current compensation (-V_dead_d / i_thresh) creates net negative resistance.
+      const iCoss = 0.22;
+      const vCmdNow = vCmdDelay;
+      vCmdDelay = vInverterCmd;
+
+      // Sub-stepped exact RL integration (4 substeps per 50 us)
+      const subN = 4;
+      const hSub = Ts / subN;
+      const eSub = Math.exp(-(R / L) * hSub);
+      for (let s = 0; s < subN; s++) {
+        const vDtSub = vDeadD * Math.tanh(iTrue / iCoss);
+        const vNet = vCmdNow - vDtSub;
+        iTrue = iTrue * eSub + (vNet / R) * (1.0 - eSub);
+      }
+    }
+    return outI;
+  }
+
+  function computeStepMetrics(series) {
+    const PRE = 32;
+    let peak = -1e9;
+    let t10 = null, t90 = null;
+    for (let k = PRE; k < series.length; k++) {
+      const v = series[k];
+      if (v > peak) peak = v;
+      if (t10 === null && v >= 0.1) t10 = k - PRE;
+      if (t90 === null && v >= 0.9) t90 = k - PRE;
+    }
+    const osPct = Math.max(0, (peak - 1.0) * 100.0);
+    const riseMs = (t10 !== null && t90 !== null) ? ((t90 - t10) * 0.05) : 0;
+    return { osPct, riseMs };
+  }
+
+  function computeZeroPkPk(series) {
+    let mn = 1e9, mx = -1e9;
+    for (let k = 24; k < series.length; k++) {
+      if (series[k] < mn) mn = series[k];
+      if (series[k] > mx) mx = series[k];
+    }
+    return { mn, mx, pp: mx - mn };
+  }
+
+  function renderDeadtime() {
+    const vDeadD = dtState.vLeg / 0.75;
+    const rNeg = -vDeadD / dtState.iThresh;
+    const rNet = 0.317 + rNeg;
+
+    $("dt-ith-val").textContent = `${dtState.iThresh.toFixed(2)} A`;
+    $("dt-vleg-val").textContent = `${dtState.vLeg.toFixed(2)} V (Vd = ${vDeadD.toFixed(2)} V)`;
+    $("dt-noise-val").textContent = `±${dtState.noiseAmp.toFixed(3)} A`;
+
+    const s1 = simulateDeadtimeBranch({ kp: 0.251, ki: 723.0, comp: "none" });
+    const s2 = simulateDeadtimeBranch({ kp: 1.15,  ki: 996.0, comp: "meas" });
+    const s3 = simulateDeadtimeBranch({ kp: 1.15,  ki: 996.0, comp: "ref" });
+
+    $("dt-out-rneg").textContent = `${rNeg.toFixed(2)} Ω`;
+    $("dt-out-rneg").className = rNet < 0 ? "is-danger" : "is-ok";
+    $("dt-out-rnet").textContent = rNet < 0 ? `${rNet.toFixed(2)} Ω（正反馈区）` : `+${rNet.toFixed(2)} Ω（稳定）`;
+    $("dt-out-rnet").className = rNet < 0 ? "is-danger" : "is-ok";
+
+    if (dtState.mode === "step") {
+      const m1 = computeStepMetrics(s1);
+      const m3 = computeStepMetrics(s3);
+      $("dt-out-m1").textContent = `超调 ${m1.osPct.toFixed(1)}% · 上升 ${m1.riseMs.toFixed(2)} ms`;
+      $("dt-out-m3").textContent = `超调 ${m3.osPct.toFixed(1)}% · 上升 ${m3.riseMs.toFixed(2)} ms`;
+    } else {
+      const z2 = computeZeroPkPk(s2);
+      const z3 = computeZeroPkPk(s3);
+      $("dt-out-m1").textContent = `实测判向峰峰值 ${z2.pp.toFixed(3)} A`;
+      $("dt-out-m3").textContent = `指令前馈峰峰值 ${z3.pp.toFixed(3)} A`;
+    }
+
+    const box = $("dt-status");
+    const kpSum = 0.317 + 1.15;
+    if (Math.abs(rNeg) > kpSum && dtState.vLeg > 0.01) {
+      box.className = "status-box is-danger";
+      box.innerHTML = `<strong>实测电流判向满足过零负阻自激条件</strong><span>负阻幅值 ${Math.abs(rNeg).toFixed(2)} Ω 超过 R_eff + Kp (${kpSum.toFixed(2)} Ω)，零点噪声被放大为抖动；改用指令电流判向前馈后彻底消除。</span>`;
+    } else if (rNet < 0 && dtState.vLeg > 0.01) {
+      box.className = "status-box is-warn";
+      box.innerHTML = `<strong>实测电流判向处于弱负阻区（阻尼退化）</strong><span>虽然 Kp 暂时压住剧烈发散，但反馈环路相位裕度已被显著削弱，仍应改用指令前馈。</span>`;
+    } else {
+      box.className = "status-box is-ok";
+      box.innerHTML = `<strong>当前参数下等效总电阻为正</strong><span>增大 V_leg 或缩小 i_thresh 至 0.08 A，即可重现负阻过零自激现象。</span>`;
+    }
+
+    drawDeadtimeWave(s1, s2, s3);
+    drawDeadtimeSlope(vDeadD);
+  }
+
+  function drawDeadtimeWave(s1, s2, s3) {
+    const { ctx, w, h } = setupCanvas($("cv-dt-step"));
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 48, padR = 16, padT = 26, padB = 32;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const yMin = dtState.mode === "zero" ? -0.30 : -0.15;
+    const yMax = dtState.mode === "zero" ? 0.30 : 1.30;
+    const toX = (k) => padL + (k / 255.0) * pw;
+    const toY = (v) => padT + ((yMax - v) / (yMax - yMin)) * ph;
+
+    const fontSans = getComputedStyle(document.body).fontFamily;
+    ctx.font = "500 12px " + fontSans;
+
+    // Grid
+    const yTicks = dtState.mode === "zero" ? [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3] : [0, 0.25, 0.5, 0.75, 1.0, 1.25];
+    for (const yv of yTicks) {
+      const y = toY(yv);
+      ctx.strokeStyle = yv === 0 ? "#CBD5E1" : "#EEF2F6";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = "#526375";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(yv.toFixed(2) + " A", padL - 6, y);
+    }
+    for (let ms = 0; ms <= 12; ms += 2) {
+      const k = (ms / 12.8) * 255;
+      const x = toX(k);
+      ctx.strokeStyle = "#EEF2F6";
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+      ctx.fillStyle = "#526375";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(ms + " ms", x, padT + ph + 7);
+    }
+
+    // Reference waveform
+    ctx.strokeStyle = "#94A3B8";
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    if (dtState.mode === "zero") {
+      ctx.moveTo(padL, toY(0));
+      ctx.lineTo(w - padR, toY(0));
+    } else {
+      ctx.moveTo(padL, toY(0));
+      ctx.lineTo(toX(32), toY(0));
+      ctx.lineTo(toX(32), toY(1.0));
+      ctx.lineTo(w - padR, toY(1.0));
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    function plot(series, color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (let k = 0; k < series.length; k++) {
+        const x = toX(k), y = toY(clamp(series[k], yMin, yMax));
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    if (dtState.show1) plot(s1, "#526375", 1.9);
+    if (dtState.show2) plot(s2, "#BE123C", 2.0);
+    if (dtState.show3) plot(s3, "#0F5C66", 2.4);
+
+    // Legend
+    const leg = [
+      ["指令 i_ref", "#94A3B8"],
+      ["无补偿 + 80 µH", "#526375"],
+      ["实测判向补偿", "#BE123C"],
+      ["指令前馈 + 350 µH", "#0F5C66"],
+    ];
+    let lx = padL;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for (const [label, col] of leg) {
+      ctx.fillStyle = col;
+      ctx.fillRect(lx, 11, 10, 3);
+      ctx.fillStyle = "#3B4A5A";
+      ctx.fillText(label, lx + 14, 13);
+      lx += ctx.measureText(label).width + 24;
+    }
+  }
+
+  function drawDeadtimeSlope(vDeadD) {
+    const { ctx, w, h } = setupCanvas($("cv-dt-iv"));
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 48, padR = 16, padT = 22, padB = 30;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const iMin = -0.35, iMax = 0.35;
+    const vMin = -0.45, vMax = 0.45;
+    const toX = (i) => padL + ((i - iMin) / (iMax - iMin)) * pw;
+    const toY = (v) => padT + ((vMax - v) / (vMax - vMin)) * ph;
+
+    const fontSans = getComputedStyle(document.body).fontFamily;
+    ctx.font = "500 12px " + fontSans;
+
+    // Negative resistance zone shading [-iThresh, +iThresh]
+    const xL = toX(-dtState.iThresh);
+    const xR = toX(dtState.iThresh);
+    ctx.fillStyle = "rgba(190, 18, 60, 0.09)";
+    ctx.fillRect(xL, padT, xR - xL, ph);
+
+    // Axes
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, toY(0)); ctx.lineTo(w - padR, toY(0));
+    ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), padT + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = "#526375";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (const vv of [-0.4, -0.2, 0, 0.2, 0.4]) {
+      ctx.fillText(vv.toFixed(1) + " V", padL - 6, toY(vv));
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (const iv of [-0.3, -0.15, 0, 0.15, 0.3]) {
+      ctx.fillText(iv.toFixed(2) + " A", toX(iv), padT + ph + 7);
+    }
+
+    // Curve A: Ideal linearized R_eff * i (feedforward removes dead-time from feedback loop)
+    ctx.strokeStyle = "#0F5C66";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const i = iMin + (s / 120) * (iMax - iMin);
+      const v = 0.317 * i;
+      const x = toX(i), y = toY(clamp(v, vMin, vMax));
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Curve B: Measured-current compensation effective feedback drop: R_eff * i - vDeadD * smoothSign(i, iThresh)
+    ctx.strokeStyle = "#BE123C";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let s = 0; s <= 160; s++) {
+      const i = iMin + (s / 160) * (iMax - iMin);
+      const v = 0.317 * i - vDeadD * smoothSign(i, dtState.iThresh);
+      const x = toX(i), y = toY(clamp(v, vMin, vMax));
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#BE123C";
+    ctx.fillText(`红线：实测判向等效压降（±${dtState.iThresh.toFixed(2)} A 负斜率）`, padL + 6, 11);
+    ctx.fillStyle = "#0F5C66";
+    ctx.textAlign = "right";
+    ctx.fillText("青线：指令前馈线性化 R_eff · i", w - padR, 11);
+  }
+
+  document.querySelectorAll('input[name="dt-case"]').forEach((r) => {
+    r.addEventListener("change", () => { dtState.mode = r.value; renderDeadtime(); });
+  });
+  $("dt-ith").addEventListener("input", (e) => { dtState.iThresh = parseFloat(e.target.value); renderDeadtime(); });
+  $("dt-vleg").addEventListener("input", (e) => { dtState.vLeg = parseFloat(e.target.value); renderDeadtime(); });
+  $("dt-noise").addEventListener("input", (e) => { dtState.noiseAmp = parseFloat(e.target.value); renderDeadtime(); });
+  $("dt-show-1").addEventListener("change", (e) => { dtState.show1 = e.target.checked; renderDeadtime(); });
+  $("dt-show-2").addEventListener("change", (e) => { dtState.show2 = e.target.checked; renderDeadtime(); });
+  $("dt-show-3").addEventListener("change", (e) => { dtState.show3 = e.target.checked; renderDeadtime(); });
+
+  // ==================== TAB 4: CAN 0x401 vs 0x201 ====================
+  const canState = {
+    pos: 3.142,
+    vel: 6.0,
+    kp: 2.5,
+    kd: 0.15,
+    iqff: 0.20,
+    pact: 2.80,
+    seq: 42,
+  };
+
+  const CAN_PRESETS = {
+    normal:    { pos: 3.142,  vel: 6.0,  kp: 2.5,  kd: 0.15, iqff: 0.20, pact: 2.80, seq: 42 },
+    multiturn: { pos: 40.000, vel: 12.0, kp: 2.0,  kd: 0.10, iqff: 0.00, pact: 12.5, seq: 88 },
+    damping:   { pos: 0.000,  vel: 0.0,  kp: 0.0,  kd: 0.40, iqff: 0.25, pact: 0.00, seq: 15 },
+    edge:      { pos: -12.5,  vel: 45.0, kp: 10.0, kd: 2.00, iqff: -3.0, pact: -12.0, seq: 255 },
+  };
+
+  function floatToUintChecked(val, minVal, maxVal, bits) {
+    const fVal = Math.fround(val);
+    const fMin = Math.fround(minVal);
+    const fMax = Math.fround(maxVal);
+    if (!Number.isFinite(fVal) || fVal < fMin || fVal > fMax) {
+      return { ok: false, q: 0 };
+    }
+    const maxQ = (1 << bits) - 1;
+    const span = Math.fround(fMax - fMin);
+    const norm = Math.fround((fVal - fMin) / span);
+    const scaled = Math.fround(norm * maxQ);
+    let q = Math.floor(Math.fround(scaled + 0.5));
+    if (q > maxQ) q = maxQ;
+    if (q < 0) q = 0;
+    return { ok: true, q };
+  }
+
+  function uintToFloat(q, minVal, maxVal, bits) {
+    const maxQ = (1 << bits) - 1;
+    const fMin = Math.fround(minVal);
+    const span = Math.fround(Math.fround(maxVal) - fMin);
+    return Math.fround(Math.fround((q / maxQ) * span) + fMin);
+  }
+
+  function toHex2(b) {
+    return (b & 0xFF).toString(16).toUpperCase().padStart(2, "0");
+  }
+
+  function toBin8(b) {
+    return (b & 0xFF).toString(2).padStart(8, "0");
+  }
+
+  function syncCanInputs() {
+    $("can-pos").value = String(canState.pos);
+    $("can-vel").value = String(canState.vel);
+    $("can-kp").value = String(canState.kp);
+    $("can-kd").value = String(canState.kd);
+    $("can-iqff").value = String(canState.iqff);
+    $("can-pact").value = String(canState.pact);
+    $("can-seq").value = String(canState.seq);
+
+    $("can-pos-val").textContent = `${canState.pos >= 0 ? "+" : ""}${canState.pos.toFixed(3)} rad`;
+    $("can-vel-val").textContent = `${canState.vel >= 0 ? "+" : ""}${canState.vel.toFixed(2)} rad/s`;
+    $("can-kp-val").textContent = canState.kp.toFixed(3);
+    $("can-kd-val").textContent = canState.kd.toFixed(3);
+    $("can-iqff-val").textContent = `${canState.iqff >= 0 ? "+" : ""}${canState.iqff.toFixed(3)} A`;
+    $("can-pact-val").textContent = `${canState.pact >= 0 ? "+" : ""}${canState.pact.toFixed(2)} rad`;
+    $("can-seq-val").textContent = `${canState.seq} (0x${toHex2(canState.seq)})`;
+  }
+
+  function renderByteGrid(containerId, bytes, clsList) {
+    const wrap = $(containerId);
+    wrap.innerHTML = bytes.map((b, i) => `
+      <div class="byte-cell ${clsList[i]}">
+        <span class="byte-idx">B${i}</span>
+        <span class="byte-hex">0x${toHex2(b)}</span>
+        <span class="byte-bin">${toBin8(b)}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderCan() {
+    syncCanInputs();
+
+    // 1. 0x401 Encode (MotionCan_EncodePosCmd)
+    const mrad = Math.round(canState.pos * 1000.0);
+    const absVelCrad = Math.round(Math.abs(canState.vel) * 100.0);
+    const pos401Valid = Math.abs(mrad) <= 1000000 && (absVelCrad === 0 || (absVelCrad >= 10 && absVelCrad <= 20944));
+    const u32Mrad = mrad >>> 0;
+    const b401 = [
+      canState.seq & 0xFF,
+      0x10,
+      u32Mrad & 0xFF,
+      (u32Mrad >>> 8) & 0xFF,
+      (u32Mrad >>> 16) & 0xFF,
+      (u32Mrad >>> 24) & 0xFF,
+      absVelCrad & 0xFF,
+      (absVelCrad >>> 8) & 0xFF,
+    ];
+    $("can-401-status").textContent = pos401Valid ? "MOTION_CAN_OK" : "ERR_OUT_OF_RANGE";
+    renderByteGrid("can-401-bytes", b401, ["f-seq", "f-ver", "f-pos", "f-pos", "f-pos", "f-pos", "f-vel", "f-vel"]);
+
+    // 2. 0x201 Encode (MotionCan_EncodeMitCmd)
+    const pQ = floatToUintChecked(canState.pos, -12.5, 12.5, 16);
+    const vQ = floatToUintChecked(canState.vel, -45.0, 45.0, 12);
+    const kpQ = floatToUintChecked(canState.kp, 0.0, 10.0, 12);
+    const kdQ = floatToUintChecked(canState.kd, 0.0, 2.0, 12);
+    const iqQ = floatToUintChecked(canState.iqff, -3.0, 3.0, 12);
+    const mitOk = pQ.ok && vQ.ok && kpQ.ok && kdQ.ok && iqQ.ok;
+
+    const pBits = pQ.ok ? pQ.q : 0;
+    const vBits = vQ.ok ? vQ.q : 0;
+    const kpBits = kpQ.ok ? kpQ.q : 0;
+    const kdBits = kdQ.ok ? kdQ.q : 0;
+    const iqBits = iqQ.ok ? iqQ.q : 0;
+
+    const b201 = mitOk ? [
+      (pBits >>> 8) & 0xFF,
+      pBits & 0xFF,
+      (vBits >>> 4) & 0xFF,
+      ((vBits & 0x0F) << 4) | ((kpBits >>> 8) & 0x0F),
+      kpBits & 0xFF,
+      (kdBits >>> 4) & 0xFF,
+      ((kdBits & 0x0F) << 4) | ((iqBits >>> 8) & 0x0F),
+      iqBits & 0xFF,
+    ] : [0, 0, 0, 0, 0, 0, 0, 0];
+
+    $("can-201-status").textContent = mitOk ? "MOTION_CAN_OK" : "ERR_OUT_OF_RANGE (|p_des| > 12.5 rad)";
+    renderByteGrid("can-201-bytes", b201, ["f-pos", "f-pos", "f-vel", "f-mix-vk", "f-kp", "f-kd", "f-mix-di", "f-iq"]);
+
+    // 3. Quantization round-trip table
+    const pDec = uintToFloat(pBits, -12.5, 12.5, 16);
+    const vDec = uintToFloat(vBits, -45.0, 45.0, 12);
+    const kpDec = uintToFloat(kpBits, 0.0, 10.0, 12);
+    const kdDec = uintToFloat(kdBits, 0.0, 2.0, 12);
+    const iqDec = uintToFloat(iqBits, -3.0, 3.0, 12);
+
+    const rows = [
+      ["0x401 target_pos", `${canState.pos.toFixed(4)} rad`, `${mrad} mrad`, `${(mrad / 1000).toFixed(4)} rad`, `1.000 mrad / 误差 ${((mrad / 1000 - canState.pos) * 1000).toFixed(3)} mrad`],
+      ["0x201 p_des (16b)", `${canState.pos.toFixed(4)} rad`, pQ.ok ? `${pBits} (0x${pBits.toString(16).toUpperCase().padStart(4, "0")})` : "越界拒收", pQ.ok ? `${pDec.toFixed(4)} rad` : "未打包", pQ.ok ? `0.381 mrad / 误差 ${((pDec - canState.pos) * 1000).toFixed(3)} mrad` : "上限 ±12.5 rad"],
+      ["0x201 v_des (12b)", `${canState.vel.toFixed(3)} rad/s`, `${vBits} (0x${vBits.toString(16).toUpperCase().padStart(3, "0")})`, `${vDec.toFixed(3)} rad/s`, `0.0220 rad/s / 误差 ${(vDec - canState.vel).toFixed(4)}`],
+      ["0x201 Kp (12b)", `${canState.kp.toFixed(3)}`, `${kpBits} (0x${kpBits.toString(16).toUpperCase().padStart(3, "0")})`, `${kpDec.toFixed(4)}`, `0.00244 / 误差 ${(kpDec - canState.kp).toFixed(4)}`],
+      ["0x201 Kd (12b)", `${canState.kd.toFixed(3)}`, `${kdBits} (0x${kdBits.toString(16).toUpperCase().padStart(3, "0")})`, `${kdDec.toFixed(4)}`, `0.00049 / 误差 ${(kdDec - canState.kd).toFixed(4)}`],
+      ["0x201 Iq_ff (12b)", `${canState.iqff.toFixed(3)} A`, `${iqBits} (0x${iqBits.toString(16).toUpperCase().padStart(3, "0")})`, `${iqDec.toFixed(4)} A`, `1.465 mA / 误差 ${((iqDec - canState.iqff) * 1000).toFixed(2)} mA`],
+    ];
+    $("can-quant-tbody").innerHTML = rows.map(([f, inp, q, dec, err]) => `
+      <tr>
+        <th scope="row" class="mono">${f}</th>
+        <td class="mono">${inp}</td>
+        <td class="mono">${q}</td>
+        <td class="mono">${dec}</td>
+        <td class="mono">${err}</td>
+      </tr>
+    `).join("");
+
+    // 4. 0x181 int16 saturation & MIT control law preview
+    const fbSat = clamp(mrad, -32767, 32767);
+    const fbClipped = Math.abs(mrad) > 32767;
+    $("can-out-fb").textContent = fbClipped
+      ? `${fbSat} mrad（已达 int16 饱和 ±32.767 rad）`
+      : `${fbSat} mrad（未饱和，±5.215 圈内）`;
+    $("can-out-fb").className = fbClipped ? "is-warn" : "";
+
+    const rawIq = mitOk
+      ? (kpDec * (pDec - canState.pact) + kdDec * (vDec - 0.0) + iqDec)
+      : NaN;
+    const clampedIq = Number.isFinite(rawIq) ? clamp(rawIq, -2.2, 2.2) : NaN;
+    $("can-out-iq").textContent = Number.isFinite(clampedIq)
+      ? `${clampedIq >= 0 ? "+" : ""}${clampedIq.toFixed(3)} A${Math.abs(rawIq) > 2.2 ? ` (原始 ${rawIq.toFixed(2)} A 限幅)` : ""}`
+      : "0x201 越界未生效";
+    $("can-out-iq").className = !mitOk ? "is-danger" : (Math.abs(rawIq) > 2.2 ? "is-warn" : "is-ok");
+
+    const box = $("can-status");
+    if (!mitOk && fbClipped) {
+      box.className = "status-box is-warn";
+      box.innerHTML = `<strong>多圈边界对照触发：0x401 合法，0x201 拒收且 0x181 反馈饱和</strong><span>超过 ±12.5 rad 后 MIT 帧返回 ERR_OUT_OF_RANGE；超过 ±32.767 rad 后 0x181 int16 反馈饱和，G0B1 主站因此在配置层主动限幅 ±30.0 rad。</span>`;
+    } else if (!mitOk) {
+      box.className = "status-box is-warn";
+      box.innerHTML = `<strong>0x201 超出 ±12.5 rad 范围被编码器拒收</strong><span>0x401 位置帧继续支持最高 ±1000 rad（±159.15 圈）多圈指令，体现两类协议的适用分工。</span>`;
+    } else {
+      box.className = "status-box is-ok";
+      box.innerHTML = `<strong>双协议均在合法范围内</strong><span>0x401 适合高刚度多圈轨迹定位；0x201 在单帧 8 字节内同步更新刚度、阻尼与前馈，适合柔顺交互。</span>`;
+    }
+  }
+
+  $("can-preset").addEventListener("change", (e) => {
+    const p = CAN_PRESETS[e.target.value];
+    if (!p) return;
+    Object.assign(canState, p);
+    renderCan();
+  });
+  $("can-pos").addEventListener("input", (e) => { canState.pos = parseFloat(e.target.value); renderCan(); });
+  $("can-vel").addEventListener("input", (e) => { canState.vel = parseFloat(e.target.value); renderCan(); });
+  $("can-kp").addEventListener("input", (e) => { canState.kp = parseFloat(e.target.value); renderCan(); });
+  $("can-kd").addEventListener("input", (e) => { canState.kd = parseFloat(e.target.value); renderCan(); });
+  $("can-iqff").addEventListener("input", (e) => { canState.iqff = parseFloat(e.target.value); renderCan(); });
+  $("can-pact").addEventListener("input", (e) => { canState.pact = parseFloat(e.target.value); renderCan(); });
+  $("can-seq").addEventListener("input", (e) => { canState.seq = parseInt(e.target.value, 10); renderCan(); });
+
+  // ==================== MASTER RENDER & LOOP ====================
+  function renderActiveTab() {
+    if (activeTab === "svpwm") renderSvpwm();
+    else if (activeTab === "timing") renderTiming();
+    else if (activeTab === "deadtime") renderDeadtime();
+    else if (activeTab === "can") renderCan();
+  }
+
+  let lastTs = 0;
+  function tick(ts) {
+    if (lastTs && svState.spin && activeTab === "svpwm") {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000.0);
+      svState.thetaDeg = (svState.thetaDeg + dt * 45.0) % 360.0;
+      renderSvpwm();
+    }
+    lastTs = ts;
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("resize", () => requestAnimationFrame(renderActiveTab));
+  renderSvpwm();
+  renderTiming();
+  renderDeadtime();
+  renderCan();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

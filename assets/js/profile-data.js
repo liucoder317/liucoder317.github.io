@@ -148,6 +148,7 @@ window.PROFILE_DATA = {
         { label: "速度阶跃 CSV", url: "https://github.com/liucoder317/foc-joint-servo/blob/main/docs/assets/m4_speed_step_500rpm.csv" },
       ],
       demoLinks: [
+        { label: "FOC + SVPWM + 波峰采样时序交互实验台", url: "demos/foc-svpwm-timing-lab.html" },
         { label: "3D 关节与手轮装机模型", url: "demos/foc-joint-review.html" },
       ],
     },
