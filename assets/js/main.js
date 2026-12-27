@@ -23,7 +23,13 @@
     return node;
   }
 
-  // Build ordered lightbox image registry: stage group charts + architectures + secondary figures (deduplicated)
+  function buildDrawer(summaryText, className, ...children) {
+    const summary = el("summary", "detail-drawer-summary", el("span", "", summaryText));
+    const body = el("div", "detail-drawer-body", ...children);
+    return el("details", className ? `detail-drawer ${className}` : "detail-drawer", summary, body);
+  }
+
+  // Build ordered lightbox image registry: stage group charts + architectures + secondary figures
   const allStageCharts = (data.stageGroups || []).flatMap((g) => g.charts);
   const allFigures = [
     ...allStageCharts.map(({ src, title, caption, alt }) => ({ src, title, caption, alt })),
@@ -204,6 +210,19 @@
     );
   }
 
+  function buildHighlights(highlights) {
+    return el(
+      "ul",
+      "project-highlights",
+      ...highlights.map(({ tag, text }) => el(
+        "li",
+        "highlight-item",
+        el("span", "highlight-tag", tag),
+        el("p", "highlight-text", text),
+      )),
+    );
+  }
+
   function buildArchBlock(imageSpec) {
     const img = el("img");
     img.src = imageSpec.src;
@@ -237,8 +256,6 @@
       "spec-table",
       ...foc.specs.map(({ label, value }) => el("div", "spec-row", el("dt", "", label), el("dd", "", value))),
     );
-
-    const archBlock = buildArchBlock(foc.architectureImage);
 
     const layerTable = el(
       "div",
@@ -274,6 +291,16 @@
       )),
     );
 
+    const focDrawer = buildDrawer(
+      "展开硬件配置、五层代码目录与 M0～v2.0 进度",
+      "",
+      focSpecs,
+      el("h4", "sub-heading", "代码分层"),
+      layerTable,
+      el("h4", "sub-heading", "阶段进度（M0～M5 已实测，v2.0 待实机验证）"),
+      milestoneStrip,
+    );
+
     const focBlock = el(
       "article",
       "project-block",
@@ -284,18 +311,14 @@
         el("span", "project-status", foc.status),
       ),
       el("p", "project-subtitle", foc.subtitle),
-      el("p", "project-summary", foc.summary),
-      focSpecs,
-      archBlock,
-      el("h4", "sub-heading", "代码分层"),
-      layerTable,
-      el("h4", "sub-heading", "各阶段进度（M0～M5 已实测，v2.0 进行中）"),
-      milestoneStrip,
+      buildHighlights(foc.highlights),
+      buildArchBlock(foc.architectureImage),
+      focDrawer,
       el(
         "div",
         "link-groups",
         buildLinkRow("源码与实测文档：", foc.docLinks),
-        buildLinkRow("交互实验台与 3D 装机示意（算法仿真与方案模型，实测结论以上表日志为准）：", foc.demoLinks),
+        buildLinkRow("交互实验台与 3D 示意（原理与方案模型，不替代台架实测）：", foc.demoLinks),
       ),
     );
 
@@ -323,21 +346,14 @@
       ),
     );
 
-    const hubColumns = el(
-      "div",
-      "split-columns",
-      el(
-        "div",
-        "split-col",
-        el("h4", "", "已经测过的部分"),
-        el("ul", "plain-list", ...hub.verified.map((item) => el("li", "", item))),
-      ),
-      el(
-        "div",
-        "split-col",
-        el("h4", "", "还没测完的部分"),
-        el("ul", "plain-list planned", ...hub.planned.map((item) => el("li", "", item))),
-      ),
+    const hubDrawer = buildDrawer(
+      "展开三板节点拓扑表、实测清单与待深化项",
+      "",
+      nodeTable,
+      el("h4", "sub-heading", "已测通过项（2026-12-23～24 三板联调）"),
+      el("ul", "plain-list", ...hub.verified.map((item) => el("li", "", item))),
+      el("h4", "sub-heading", "后续深化项"),
+      el("ul", "plain-list planned", ...hub.planned.map((item) => el("li", "", item))),
     );
 
     const hubBlock = el(
@@ -347,19 +363,17 @@
         "div",
         "project-header",
         el("h3", "project-name mono", anchor(hub.name, hub.repoUrl)),
-        el("span", "project-status active", hub.status),
+        el("span", "project-status", hub.status),
       ),
       el("p", "project-subtitle", hub.subtitle),
-      el("p", "project-summary", hub.summary),
+      buildHighlights(hub.highlights),
       buildArchBlock(hub.architectureImage),
-      el("h4", "sub-heading", "三板节点与总线拓扑"),
-      nodeTable,
-      hubColumns,
+      hubDrawer,
       el(
         "div",
         "link-groups",
         buildLinkRow("源码与实测文档：", hub.docLinks),
-        buildLinkRow("3D 拓扑示意（仅装机模型，不代表实测结论）：", hub.demoLinks),
+        buildLinkRow("3D 拓扑示意（仅装机模型，不替代实测结论）：", hub.demoLinks),
       ),
     );
 
@@ -394,8 +408,7 @@
         "case-steps",
         ...[
           ["现象", item.symptom],
-          ["根因", item.cause],
-          ["改法", item.fix],
+          ["根因与改法", item.action],
           ["复测", item.verify],
         ].map(([label, text]) => el("div", "case-step", el("dt", "", label), el("dd", "", text))),
       );
@@ -416,11 +429,19 @@
 
     const tbody = el("tbody");
     const buttons = [];
-    let currentKey = "all";
+    let currentKey = "core";
 
     function renderRows(key) {
       currentKey = key;
-      const filtered = key === "all" ? rows : rows.filter((row) => row.category === key);
+      let filtered;
+      if (key === "core") {
+        filtered = rows.filter((row) => row.core);
+      } else if (key === "all") {
+        filtered = rows;
+      } else {
+        filtered = rows.filter((row) => row.category === key);
+      }
+
       tbody.replaceChildren(
         ...filtered.map(({ name, result, level }) => {
           const th = el("th", "", name);
@@ -487,7 +508,7 @@
       ),
     );
 
-    renderRows("all");
+    renderRows("core");
 
     const galleryGrid = el(
       "div",
@@ -514,19 +535,22 @@
       }),
     );
 
-    const boundariesBlock = el(
-      "div",
-      "boundaries-block",
-      el("h3", "", "已知边界与未验证范围"),
+    const galleryDrawer = buildDrawer(
+      `展开项目一（foc-joint-servo）其余 ${secondaryGallery.length} 张底层实测波形与台架截图`,
+      "",
+      galleryGrid,
+    );
+
+    const boundariesDrawer = buildDrawer(
+      `展开已知硬件边界与未验证范围（${boundaries.length} 条声明）`,
+      "is-boundary",
       el("ul", "boundaries-list", ...boundaries.map((text) => el("li", "", text))),
     );
 
     byId("evidence-content").replaceChildren(
       toolbar,
       table,
-      el("h3", "gallery-heading", "项目一（foc-joint-servo）其余底层实测波形与台架截图"),
-      galleryGrid,
-      boundariesBlock,
+      el("div", "drawer-stack", galleryDrawer, boundariesDrawer),
     );
   }
 
@@ -600,10 +624,23 @@
     window.addEventListener("resize", mark);
   }
 
+  function setupPrintDrawers() {
+    let openedForPrint = [];
+    window.addEventListener("beforeprint", () => {
+      openedForPrint = [...document.querySelectorAll("details.detail-drawer:not([open])")];
+      openedForPrint.forEach((node) => { node.open = true; });
+    });
+    window.addEventListener("afterprint", () => {
+      openedForPrint.forEach((node) => { node.open = false; });
+      openedForPrint = [];
+    });
+  }
+
   renderOverview();
   renderProjects();
   renderCases();
   renderEvidence();
   renderBackground();
   setupNavigation();
+  setupPrintDrawers();
 })();
