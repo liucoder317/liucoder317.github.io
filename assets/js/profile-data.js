@@ -1,6 +1,6 @@
 "use strict";
 
-// 工程档案数据文件，口径以 foc-joint-servo/docs/test-log.md 与 can-motion-hub/docs/test-log.md（截至 2026-12-24）为准。
+// 工程档案数据文件，口径以 foc-joint-servo/docs/test-log.md 与 can-motion-hub/docs/test-log.md（截至 2026-12-30）为准。
 window.PROFILE_DATA = {
   meta: {
     handle: "liucoder317",
@@ -109,26 +109,26 @@ window.PROFILE_DATA = {
     foc: {
       name: "foc-joint-servo",
       repoUrl: "https://github.com/liucoder317/foc-joint-servo",
-      status: "v1.0 24 V 裸轴实测完成 · v2.0 标定与力控待测",
+      status: "v1.0 24 V 裸轴全项实测 · 齿槽前馈与 Kt 双法标定已测 · v2.0 阻抗力控待测",
       subtitle: "具身机器人单关节 PMSM 伺服驱动器 · STM32G431CBU6 · 手写纯 C · Classic CAN 500 kbps",
       highlights: [
         {
           tag: "架构规划",
-          text: "20 kHz 裸机电流环 + 1 kHz 速度/位置串级闭环，算法与协议层与外设解耦，主机端 138/138 GCC 单测与 Cppcheck 零告警。",
+          text: "20 kHz 裸机电流环 + 1 kHz 速度/位置串级闭环，算法与协议层与外设解耦，主机端 325/325 GCC 单测与 Cppcheck 零告警。",
         },
         {
           tag: "风险收敛",
-          text: "指令电流死区前馈消除过零负阻自激；快环与故障中断迁入零等待 CCMRAM，消除 64 位软除法与跨区跳转抖动。",
+          text: "指令电流死区前馈消除过零负阻自激，256 点齿槽/摩擦前馈回填 Flash；快环与故障中断迁入零等待 CCMRAM，消除软除法抖动。",
         },
         {
           tag: "量化验证",
-          text: "24 V 锁轴电流环 604.2 Hz / PM 83.9°，+1 A 超调压至 3.47%；24 V 裸轴 CAN 20 轮误差 ≤ 0.010 rad（自身编码器，0 丢帧）。",
+          text: "电流环 604.2 Hz / PM 83.9°，+1 A 超调 3.47%，齿槽速度周期 RMS 降 71.55% / 74.67%；CAN 20 轮误差 ≤ 0.010 rad（0 丢帧）。",
         },
       ],
       specs: [
         { label: "驱动板与功率级", value: "STM32G431CBU6（170 MHz，10 KB CCMRAM），FD6288T + BSC0702LS，三路 5 mΩ 下桥采样与片内运放，SIT1050T 经典 CAN（板载 120 Ω R15）。" },
-        { label: "电机与编码器", value: "42EM64 PMSM（24 V / 4 A / 0.15 N·m / 4 对极，实测 R_eff = 0.317 Ω，V_dead = 0.29 V，L_eff ≈ 350 µH）；KTH7823（SPI 绝对角 + 4096 CPR ABZ）。" },
-        { label: "编译与离线门禁", value: "Keil AC6 V6.19 0 Error / 0 Warning；GCC 单元测试 138/138 通过；Cppcheck 零告警；Python 复算脚本 3/3 通过。" },
+        { label: "电机与编码器", value: "42EM64 PMSM（24 V / 4 A / 0.15 N·m / 4 对极，实测 R_eff = 0.317 Ω，V_dead = 0.29 V，L_eff ≈ 350 µH，BEMF Kt = 0.028368 N·m/A）；KTH7823（SPI 绝对角 + 4096 CPR ABZ）。" },
+        { label: "编译与离线门禁", value: "Keil AC6 V6.19 0 Error / 0 Warning；GCC 单元测试 325/325 通过；Cppcheck 零告警；模型复算与标定自检脚本全通过。" },
       ],
       architectureImage: {
         src: "assets/images/foc/foc_system_architecture.svg",
@@ -150,7 +150,8 @@ window.PROFILE_DATA = {
         { code: "M3", status: "done", label: "辨识与片内扫频" },
         { code: "M4", status: "done", label: "速度环与 CCMRAM" },
         { code: "M5", status: "done", label: "位置环与 CAN" },
-        { code: "v2.0", status: "active", label: "Kt 标定与 MIT（待测）" },
+        { code: "标定", status: "done", label: "齿槽前馈与 Kt 双法标定" },
+        { code: "v2.0", status: "active", label: "MIT 阻抗与独立表计核校" },
       ],
       docLinks: [
         { label: "仓库主页", url: "https://github.com/liucoder317/foc-joint-servo" },
@@ -272,8 +273,8 @@ window.PROFILE_DATA = {
   ],
   evidence: {
     categories: [
-      { key: "core", label: "核心 6 项" },
-      { key: "all", label: "全部（13）" },
+      { key: "core", label: "核心 7 项" },
+      { key: "all", label: "全部（15）" },
       { key: "current", label: "电流与辨识" },
       { key: "motion", label: "速度与位置" },
       { key: "can", label: "总线与安全" },
@@ -282,6 +283,8 @@ window.PROFILE_DATA = {
     rows: [
       { core: true, category: "current", name: "电流环片内扫频", result: "24 V 锁轴 50～2000 Hz 14 点扫频：闭环 -3 dB 带宽 604.2 Hz（模型 636.0 Hz，偏差 -5.0%），幅值 RMSE 0.17 dB，相位 RMSE 2.04°，反推开环相位裕度 83.9°", level: "bench" },
       { core: true, category: "current", name: "+1 A 电流阶跃与死区前馈", result: "指令电流前馈 + 实测 R/L 重算 PI：上升时间 0.550 ms，超调由 12.58% 降到 3.47%，与模型 RMSE 0.0184 A", level: "bench" },
+      { core: true, category: "current", name: "齿槽与库仑摩擦前馈", result: "±2.0 rad/s 整圈辨识库仑摩擦 0.1315 A + 256 点 1～48 阶谐波表回填 Flash；A/B 实测速度周期 RMS 降 71.55%（正）/ 74.67%（反），峰峰值降 64.19% / 61.91%", level: "bench" },
+      { core: false, category: "current", name: "Kt 双法标定与摆臂实时核验", result: "裸轴反电动势法 0.028368 N·m/A（36 趟，R² = 0.9999992）；固定双挂销摆臂作差法（12 趟 0-GAP）0.026656～0.027101 N·m/A（两臂均值差 0.22%，较 BEMF 差 -4.47%～-6.03%，待独立表计核校电流增益）；摆臂慢拍 max 32.08 µs，动态主栈 41.88%", level: "bench" },
       { core: false, category: "current", name: "电机电阻、死区与电感辨识", result: "8 点双极性 I-V 拟合得 R_eff = 0.317 Ω、V_dead = 0.29 V（R² = 0.9997，折算有效死区约 455 ns）；阶跃积分辨识 L_eff ≈ 350 µH", level: "bench" },
       { core: false, category: "current", name: "电压圆限幅与抗饱和", result: "0.35 V 低压限幅下给 1.4 A 指令连续 223 拍稳定钳位，退饱和无超调；MCU 侧死区逻辑分析仪核对 500 ns", level: "bench" },
       { core: false, category: "motion", name: "速度阶跃与再生限流", result: "24 V 裸轴 0 到 500 rpm 超调 7.33%（稳定 146 ms，母线 24.24 V，快环 13.48 µs）；1000 到 0 rpm 减速母线峰值 26.79 V（未触及 27 V 门槛）", level: "bench" },
@@ -292,7 +295,7 @@ window.PROFILE_DATA = {
       { core: false, category: "can", name: "三板静默、跨节点断电联锁与主站冷重启", result: "60 s IDLE 静默（310 fps 零控制帧）；双板稳态 390,297 帧零溢出；G431 断电与 F405 失联双向跨板锁存；主站停跳双轴独立 0x0C 停机，冷重启 6 ms 同步锁存不自启；拔单端 120 Ω 短线零错帧", level: "bench" },
       { core: false, category: "can", name: "超时、拔线锁存与 TX Queue 上报", result: "运动超时 54.90 ms 进 QUICK_STOP、104.67 ms 回 IDLE；物理拔线锁 0x0C，重连观察 2 s 未自动重启；G431 新 TX Queue 固件单板 200 Hz 上报实收 6785 帧无溢出", level: "bench" },
       { core: false, category: "can", name: "物理并线与四级测地检查", result: "三板并线整线实测 60.5 Ω（G431 AGND 对 CN3-1 = 0.9 Ω），F405 B0505S 输出 5.22 V、复位 ENN = 3.3 V；单板断电隔离 OL，接共用 24 V 分线器联调实测 1.3 Ω（按共参考地台架口径记录）", level: "bench" },
-      { core: true, category: "host", name: "电脑端单测、静态检查与复算", result: "foc-joint-servo 138/138 单测、can-motion-hub 9 套主机 C 测试（含双轴与 F405 从站）及 13 项生成区回归全通过；两仓 Cppcheck 与 Keil 编译均 0 Error / 0 Warning；Python 复算脚本 3/3 通过", level: "host" },
+      { core: true, category: "host", name: "电脑端单测、静态检查与复算", result: "foc-joint-servo 325/325 单测、can-motion-hub 9 套主机 C 测试（含双轴与 F405 从站）及 13 项生成区回归全通过；两仓 Cppcheck 与 Keil 编译均 0 Error / 0 Warning；Python 复算与标定自检脚本全通过", level: "host" },
     ],
     secondaryGallery: [
       {
@@ -321,7 +324,7 @@ window.PROFILE_DATA = {
       },
     ],
     boundaries: [
-      "位置、速度与 CAN 运动实测均在 24 V 裸轴空载下完成；带载惯量、再生制动吸能，以及 v2.0 摆臂双法 Kt 标定与 MIT 阻抗控制待下一阶段实测。",
+      "位置、速度与 CAN 运动实测均在 24 V 裸轴空载下完成；摆臂与反电动势法 Kt 间存在 -4.47%～-6.03% 跨法系统差（待独立校准表计复核三相电流采样增益），大惯量带载、再生制动吸能及 MIT 阻抗控制归入 v2.0 实测。",
       "0.008～0.010 rad 为驱动器自身 KTH7823 编码器闭环读数（反映重复性，非外部光学仪器绝对精度）；F405 步进误差为脉冲与编码器折算值之差。",
       "500 ns 为逻辑分析仪测得的 MCU 侧数字死区（非功率管栅极死区）；COMP1 硬件过流覆盖 W 相单向，软件过流覆盖三相双向；双 ADC 并行采样存在重叠窗口（ST ES0431 §2.5.11）。",
       "can-motion-hub 三板联调中，F405 按配置 A（原厂无 PB13 硬限位回读飞线）实测；单板隔离断电测得 OL，共用 24 V 分线器联调实测 1.3 Ω，按共参考地台架口径记录；急停延迟为 PA15 入槽到从站切力矩严格上界。",
