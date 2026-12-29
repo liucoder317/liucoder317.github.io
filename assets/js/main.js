@@ -13,6 +13,29 @@
     return node;
   }
 
+  function renderRichText(text) {
+    const frag = document.createDocumentFragment();
+    if (!text) return frag;
+    const regex = /\[\[([^\]]+)\]\]|\*\*([^*]+)\*\*/g;
+    let last = 0;
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+      if (match.index > last) {
+        frag.append(document.createTextNode(text.slice(last, match.index)));
+      }
+      if (match[1] !== undefined) {
+        frag.append(el("span", "hl", match[1]));
+      } else if (match[2] !== undefined) {
+        frag.append(el("strong", "em", match[2]));
+      }
+      last = regex.lastIndex;
+    }
+    if (last < text.length) {
+      frag.append(document.createTextNode(text.slice(last)));
+    }
+    return frag;
+  }
+
   function anchor(label, url, className) {
     const node = el("a", className, label);
     node.href = url;
@@ -88,7 +111,7 @@
     byId("brand-name").textContent = meta.handle;
     byId("masthead-title").textContent = meta.title;
     byId("masthead-meta").textContent = meta.metaLine;
-    byId("masthead-summary").textContent = meta.summary;
+    byId("masthead-summary").replaceChildren(renderRichText(meta.summary));
     byId("topbar-github").href = meta.githubUrl;
     byId("masthead-github").href = meta.githubUrl;
     byId("masthead-log").href = meta.focLogUrl;
@@ -210,6 +233,41 @@
     );
   }
 
+  function buildLeadBar(leadText) {
+    if (!leadText) return "";
+    return el(
+      "div",
+      "proj-lead",
+      el("span", "proj-lead-label", "产品定位"),
+      el("p", "", renderRichText(leadText)),
+    );
+  }
+
+  function buildModules(modules, fallbackHighlights) {
+    if (Array.isArray(modules) && modules.length > 0) {
+      return el(
+        "div",
+        "proj-mod-list",
+        ...modules.map((mod) => el(
+          "section",
+          "proj-mod",
+          el("h4", "proj-mod-title", mod.title),
+          el(
+            "div",
+            "proj-mod-rows",
+            ...mod.rows.map(({ kind, tag, text }) => el(
+              "div",
+              "proj-mod-row",
+              el("span", `mod-pill pill-${kind || "arch"}`, tag),
+              el("p", "proj-mod-text", renderRichText(text)),
+            )),
+          ),
+        )),
+      );
+    }
+    return buildHighlights(fallbackHighlights || []);
+  }
+
   function buildHighlights(highlights) {
     return el(
       "ul",
@@ -297,7 +355,7 @@
       focSpecs,
       el("h4", "sub-heading", "代码分层"),
       layerTable,
-      el("h4", "sub-heading", "阶段进度（M0～M5 已实测，v2.0 待实机验证）"),
+      el("h4", "sub-heading", "阶段进度（M0～M5 与标定已实测，v2.0 待实机验证）"),
       milestoneStrip,
     );
 
@@ -311,7 +369,8 @@
         el("span", "project-status", foc.status),
       ),
       el("p", "project-subtitle", foc.subtitle),
-      buildHighlights(foc.highlights),
+      buildLeadBar(foc.lead),
+      buildModules(foc.modules, foc.highlights),
       buildArchBlock(foc.architectureImage),
       focDrawer,
       el(
@@ -366,7 +425,8 @@
         el("span", "project-status", hub.status),
       ),
       el("p", "project-subtitle", hub.subtitle),
-      buildHighlights(hub.highlights),
+      buildLeadBar(hub.lead),
+      buildModules(hub.modules, hub.highlights),
       buildArchBlock(hub.architectureImage),
       hubDrawer,
       el(
@@ -410,7 +470,7 @@
           ["现象", item.symptom],
           ["根因与改法", item.action],
           ["复测", item.verify],
-        ].map(([label, text]) => el("div", "case-step", el("dt", "", label), el("dd", "", text))),
+        ].map(([label, text]) => el("div", "case-step", el("dt", "", label), el("dd", "", renderRichText(text)))),
       );
 
       return el("article", "case-row", metaCol, steps);
@@ -561,7 +621,7 @@
       "background-col",
       el("h3", "", experience.heading),
       el("p", "exp-period", experience.period),
-      el("ul", "plain-list", ...experience.bullets.map((text) => el("li", "", text))),
+      el("ul", "plain-list", ...experience.bullets.map((text) => el("li", "", renderRichText(text)))),
     );
 
     const skillCol = el(
@@ -571,7 +631,7 @@
       el(
         "dl",
         "skill-list",
-        ...skills.map(({ label, value }) => el("div", "skill-row", el("dt", "", label), el("dd", "", value))),
+        ...skills.map(({ label, value }) => el("div", "skill-row", el("dt", "", label), el("dd", "", renderRichText(value)))),
       ),
     );
 
