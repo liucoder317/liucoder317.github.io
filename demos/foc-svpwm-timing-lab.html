@@ -62,6 +62,7 @@ body {
 p, h1, h2, h3, h4, dl, dd, ul, ol { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
+button, select, summary, input[type="range"], .seg-group label { touch-action: manipulation; }
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -645,11 +646,11 @@ table.data-table tbody tr:last-child th {
     padding-inline: 10px;
   }
   .tab-btn { padding: 0 10px; }
-  .canvas-wrap.h-vec { height: 310px; }
-  .canvas-wrap.h-wave { height: 290px; }
-  .canvas-wrap.h-timing { height: 430px; }
-  .canvas-wrap.h-step { height: 270px; }
-  .canvas-wrap.h-iv { height: 210px; }
+  .canvas-wrap.h-vec { height: 276px; width: calc(100% - 20px); margin-inline: auto; }
+  .canvas-wrap.h-wave { height: 260px; }
+  .canvas-wrap.h-timing { height: 420px; }
+  .canvas-wrap.h-step { height: 260px; }
+  .canvas-wrap.h-iv { height: 200px; }
   .byte-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1080,7 +1081,8 @@ table.data-table tbody tr:last-child th {
   const TIM1_CLK_MHZ = 170.0;
   const ADC_CLK_MHZ = 42.5;
   const ADC_CYC_NS = 1000.0 / ADC_CLK_MHZ; // 23.5294 ns
-  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotionMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const prefersReducedMotion = () => !!(reducedMotionMq && reducedMotionMq.matches);
 
   const $ = (id) => document.getElementById(id);
 
@@ -1159,7 +1161,8 @@ table.data-table tbody tr:last-child th {
     for (const [key, panel] of Object.entries(tabPanels)) {
       panel.hidden = key !== name;
     }
-    requestAnimationFrame(renderActiveTab);
+    syncSpinLoop();
+    renderActiveTab();
   }
 
   tabBtns.forEach((btn) => {
@@ -1575,8 +1578,13 @@ table.data-table tbody tr:last-child th {
   $("sv-vbus").addEventListener("input", (e) => { svState.vbus = parseFloat(e.target.value); renderSvpwm(); });
   $("sv-dmax").addEventListener("input", (e) => { svState.dMax = parseFloat(e.target.value); renderSvpwm(); });
   $("sv-spin").addEventListener("change", (e) => {
-    svState.spin = e.target.checked && !REDUCED_MOTION;
-    if (REDUCED_MOTION) e.target.checked = false;
+    if (prefersReducedMotion()) {
+      svState.spin = false;
+      e.target.checked = false;
+    } else {
+      svState.spin = e.target.checked;
+    }
+    syncSpinLoop();
   });
 
   // ==================== TAB 2: TIM1 PEAK SAMPLING ====================
@@ -2517,7 +2525,7 @@ table.data-table tbody tr:last-child th {
   $("can-pact").addEventListener("input", (e) => { canState.pact = parseFloat(e.target.value); renderCan(); });
   $("can-seq").addEventListener("input", (e) => { canState.seq = parseInt(e.target.value, 10); renderCan(); });
 
-  // ==================== MASTER RENDER & LOOP ====================
+  // ==================== MASTER RENDER & ON-DEMAND LOOP ====================
   function renderActiveTab() {
     if (activeTab === "svpwm") renderSvpwm();
     else if (activeTab === "timing") renderTiming();
@@ -2525,23 +2533,86 @@ table.data-table tbody tr:last-child th {
     else if (activeTab === "can") renderCan();
   }
 
+  let spinRafId = 0;
   let lastTs = 0;
+  let svVecVisible = true;
+
+  function stopSpinLoop() {
+    if (spinRafId) {
+      cancelAnimationFrame(spinRafId);
+      spinRafId = 0;
+    }
+    lastTs = 0;
+  }
+
   function tick(ts) {
-    if (lastTs && svState.spin && activeTab === "svpwm") {
+    spinRafId = 0;
+    if (!svState.spin || activeTab !== "svpwm" || document.hidden || !svVecVisible || prefersReducedMotion()) {
+      lastTs = 0;
+      return;
+    }
+    if (lastTs) {
       const dt = Math.min(0.05, (ts - lastTs) / 1000.0);
       svState.thetaDeg = (svState.thetaDeg + dt * 45.0) % 360.0;
       renderSvpwm();
     }
     lastTs = ts;
-    requestAnimationFrame(tick);
+    spinRafId = requestAnimationFrame(tick);
   }
 
-  window.addEventListener("resize", () => requestAnimationFrame(renderActiveTab));
+  function syncSpinLoop() {
+    if (svState.spin && activeTab === "svpwm" && !document.hidden && svVecVisible && !prefersReducedMotion()) {
+      if (!spinRafId) {
+        lastTs = 0;
+        spinRafId = requestAnimationFrame(tick);
+      }
+    } else {
+      stopSpinLoop();
+    }
+  }
+
+  if ("IntersectionObserver" in window) {
+    const vecCanvas = $("cv-sv-vec");
+    if (vecCanvas) {
+      const io = new IntersectionObserver((entries) => {
+        svVecVisible = entries.some((entry) => entry.isIntersecting);
+        syncSpinLoop();
+      }, { threshold: 0.05 });
+      io.observe(vecCanvas);
+    }
+  }
+
+  document.addEventListener("visibilitychange", syncSpinLoop);
+  if (reducedMotionMq && reducedMotionMq.addEventListener) {
+    reducedMotionMq.addEventListener("change", () => {
+      if (prefersReducedMotion()) {
+        svState.spin = false;
+        $("sv-spin").checked = false;
+      }
+      syncSpinLoop();
+    });
+  }
+
+  // Listen to devicePixelRatio changes (browser zoom / dragging across monitors)
+  let dprMq = null;
+  function watchDpr() {
+    if (!window.matchMedia) return;
+    if (dprMq && dprMq.removeEventListener) dprMq.removeEventListener("change", onDprChange);
+    dprMq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    if (dprMq.addEventListener) dprMq.addEventListener("change", onDprChange, { once: true });
+  }
+  function onDprChange() {
+    watchDpr();
+    renderActiveTab();
+  }
+  watchDpr();
+
+  // Synchronous redraw on resize to prevent canvas clear flicker
+  window.addEventListener("resize", renderActiveTab);
   renderSvpwm();
   renderTiming();
   renderDeadtime();
   renderCan();
-  requestAnimationFrame(tick);
 })();
 </script>
 </body>

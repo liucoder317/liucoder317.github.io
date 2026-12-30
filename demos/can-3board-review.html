@@ -21,7 +21,7 @@
 html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
 body{display:flex;flex-direction:column}
 p,h1,h2,h3,h4,dl,dd,ul{margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit;touch-action:manipulation}
 button{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
   border:1px solid transparent;background:transparent;border-radius:var(--radius-sm);
@@ -369,7 +369,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:#f1
   .quick-strip{flex:1 1 100%;order:1}
   .subbar-right{order:2;width:100%;justify-content:flex-end}
   .workspace,.workspace.expanded{display:block;height:auto}
-  #stage{height:clamp(390px,54dvh,560px)}
+  #stage{height:clamp(330px,46dvh,470px)}
   aside.inspector{border-left:0;border-top:1px solid var(--line);height:auto}
   #treeBody{max-height:380px}
   .hud-bottom-left,#expandBtn{display:none}
@@ -388,6 +388,9 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:#f1
   #u12Tag{font-size:10px;padding:1px 5px}
   #adjust{min-width:140px}
   #adjust input{width:88px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 </style>
 </head>
@@ -80325,6 +80328,9 @@ async function start() {
   const undoStack = [];
 
   // Smooth Camera Animation
+  const reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const prefersReducedMotion = () => !!(reducedMotionMq && reducedMotionMq.matches);
+
   let animFrame = null;
   function cancelAnim() {
     if (animFrame !== null) { cancelAnimationFrame(animFrame); animFrame = null; }
@@ -80337,6 +80343,11 @@ async function start() {
     const tZoom = target.zoom ?? zoom;
     const tPx = target.panX ?? pan.x;
     const tPy = target.panY ?? pan.y;
+    if (prefersReducedMotion()) {
+      yaw = tYaw; pitch = tPitch; zoom = tZoom; pan.set(tPx, tPy, 0);
+      draw();
+      return;
+    }
     const t0 = performance.now(), dur = 240;
     const step = now => {
       const k = Math.min(1, (now - t0) / dur);
@@ -80656,12 +80667,15 @@ async function start() {
   function draw() {
     if (!pendingRender) { pendingRender = true; requestAnimationFrame(render); }
   }
-  function resize() {
+  let lastDpr = Math.min(2, window.devicePixelRatio || 1);
+  function resize(force = false) {
     const nw = Math.max(1, vp.clientWidth), nh = Math.max(1, vp.clientHeight);
-    if (nw === w && nh === h) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!force && nw === w && nh === h && dpr === lastDpr) return;
     const wasDesktop = w >= 600;
-    w = nw; h = nh;
+    w = nw; h = nh; lastDpr = dpr;
     if (wasDesktop && w < 600 && marks) { marks = false; $('toggleLabels').classList.remove('on'); }
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     fit(false);
     render();
@@ -81472,9 +81486,24 @@ async function start() {
   buildTraceChips();
   w = Math.max(1, vp.clientWidth);
   h = Math.max(1, vp.clientHeight);
+  lastDpr = Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(lastDpr);
   renderer.setSize(w, h, false);
   showView(view);
-  new ResizeObserver(resize).observe(vp);
+  new ResizeObserver(() => resize(false)).observe(vp);
+  let dprMq = null;
+  function watchDpr() {
+    if (!window.matchMedia) return;
+    if (dprMq && dprMq.removeEventListener) dprMq.removeEventListener('change', onDprChange);
+    dprMq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    if (dprMq.addEventListener) dprMq.addEventListener('change', onDprChange, { once: true });
+  }
+  function onDprChange() {
+    watchDpr();
+    resize(true);
+  }
+  watchDpr();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnim(); });
   window.addEventListener('hashchange', () => {
     const v = viewById.get(location.hash.slice(1));
     if (v && v !== view) showView(v);
