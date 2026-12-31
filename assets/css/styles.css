@@ -1,5 +1,5 @@
 /* ==========================================================================
-   liucoder317.github.io — Precision Instrument & Engineering Dossier Theme
+   liucoder317.github.io — Bench Measurement & Engineering Trade-offs Showcase
    Zero external CDN · Light/Dark Dual Theme · Strict 3-size body scale
    ========================================================================== */
 
@@ -29,7 +29,7 @@
   --accent-soft: #E9F4F6;
   --accent-border: #AED3D9;
 
-  /* Resume-Aligned Dual-Color Highlights */
+  /* Inline Emphasis */
   --hl-blue: #0052D9;
   --em-ink: #0F172A;
 
@@ -39,23 +39,13 @@
   --kpi-3: #B45309;
   --kpi-4: #15803D;
 
-  /* Lead Bar & 3-Color Micro-Pills */
-  --lead-bg: #F1F5FC;
-  --lead-border: #D5E2F4;
-  --lead-accent: #163254;
-  --mod-accent: #9CBCE6;
-
-  --pill-arch-bg: #EAF1FB;
-  --pill-arch-border: #C4D9F6;
-  --pill-arch-ink: #1D4E89;
-
-  --pill-risk-bg: #FDF1E6;
-  --pill-risk-border: #F2D1B0;
-  --pill-risk-ink: #9C4A12;
-
-  --pill-res-bg: #E7F6EE;
-  --pill-res-border: #B8E3CB;
-  --pill-res-ink: #146C43;
+  /* Before / After Compare Tokens */
+  --before-bg: #FEF2F2;
+  --before-border: #FECACA;
+  --before-ink: #991B1B;
+  --after-bg: #ECFDF3;
+  --after-border: #BBF7D0;
+  --after-ink: #146C43;
 
   /* Semantic Status */
   --verified: #146C43;
@@ -118,22 +108,12 @@
   --kpi-3: #FBBF24;
   --kpi-4: #4ADE80;
 
-  --lead-bg: rgba(59, 130, 246, 0.10);
-  --lead-border: rgba(96, 165, 250, 0.24);
-  --lead-accent: #93C5FD;
-  --mod-accent: rgba(96, 165, 250, 0.55);
-
-  --pill-arch-bg: rgba(59, 130, 246, 0.16);
-  --pill-arch-border: rgba(96, 165, 250, 0.32);
-  --pill-arch-ink: #93C5FD;
-
-  --pill-risk-bg: rgba(245, 158, 11, 0.15);
-  --pill-risk-border: rgba(251, 191, 36, 0.32);
-  --pill-risk-ink: #FCD34D;
-
-  --pill-res-bg: rgba(34, 197, 94, 0.15);
-  --pill-res-border: rgba(74, 222, 128, 0.32);
-  --pill-res-ink: #86EFAC;
+  --before-bg: rgba(239, 68, 68, 0.12);
+  --before-border: rgba(248, 113, 113, 0.28);
+  --before-ink: #FCA5A5;
+  --after-bg: rgba(34, 197, 94, 0.12);
+  --after-border: rgba(74, 222, 128, 0.28);
+  --after-ink: #86EFAC;
 
   --verified: #4ADE80;
   --verified-soft: rgba(34, 197, 94, 0.14);
@@ -188,6 +168,16 @@ a:hover { color: var(--accent-hover); }
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.hl {
+  color: var(--hl-blue);
+  font-weight: 700;
+}
+
+.em {
+  color: var(--em-ink);
+  font-weight: 700;
 }
 
 .skip-link {
@@ -268,7 +258,7 @@ a:hover { color: var(--accent-hover); }
 }
 
 .nav-link {
-  padding: 6px 11px;
+  padding: 6px 12px;
   color: var(--text-secondary);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -368,7 +358,7 @@ a:hover { color: var(--accent-hover); }
 }
 
 /* ==========================================================================
-   Section 1: Compact Above-The-Fold Masthead + KPI Cards + Waveform Stage
+   Section 1: Compact Masthead + Measured KPI Strip + Waveform Stage
    ========================================================================== */
 .masthead {
   display: flex;
@@ -514,7 +504,7 @@ a:hover { color: var(--accent-hover); }
   color: var(--text-muted);
 }
 
-/* Core Waveform Interactive Stage (Sized to fit cleanly above the fold on 1440x900) */
+/* Core Waveform Interactive Stage (Sized for full above-the-fold fit on 1440x900) */
 .waveform-stage {
   margin-top: 14px;
   border: 1px solid var(--border);
@@ -617,9 +607,7 @@ a:hover { color: var(--accent-hover); }
   background: var(--accent-soft);
 }
 
-.stage-figure {
-  display: block;
-}
+.stage-figure { display: block; }
 
 .stage-canvas {
   display: flex;
@@ -653,7 +641,161 @@ a:hover { color: var(--accent-hover); }
 }
 
 /* ==========================================================================
-   Section 2: Public Engineering Projects
+   Section 2: Visual Before/After Bench Debugging Cards (Image-First!)
+   ========================================================================== */
+.case-list {
+  display: grid;
+  gap: 20px;
+}
+
+.case-card {
+  display: grid;
+  grid-template-columns: minmax(340px, 0.92fr) minmax(0, 1.08fr);
+  gap: 22px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  align-items: stretch;
+  transition: border-color 150ms var(--ease);
+}
+.case-card:hover {
+  border-color: var(--border-strong);
+}
+
+.case-visual-trigger {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface-subtle);
+  cursor: zoom-in;
+  transition: border-color 150ms var(--ease);
+}
+.case-visual-trigger:hover {
+  border-color: var(--accent);
+}
+
+.case-visual-frame {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: var(--chart-canvas);
+  min-height: 230px;
+}
+
+.case-visual-frame img {
+  width: 100%;
+  max-height: 268px;
+  object-fit: contain;
+}
+
+.case-visual-cap {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface-subtle);
+}
+
+.case-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.case-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.case-source {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.case-title {
+  font-size: 1.06rem;
+  font-weight: 760;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.case-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.compare-col {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.compare-col.is-before {
+  background: var(--before-bg);
+  border-color: var(--before-border);
+}
+
+.compare-col.is-after {
+  background: var(--after-bg);
+  border-color: var(--after-border);
+}
+
+.compare-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.compare-col.is-before .compare-label { color: var(--before-ink); }
+.compare-col.is-after .compare-label { color: var(--after-ink); }
+
+.compare-val {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--text);
+}
+
+.case-steps {
+  display: grid;
+  gap: 8px;
+}
+
+.case-step {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+
+.case-step dt {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.case-step dd {
+  font-size: var(--text-sm);
+  line-height: 1.56;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Section 3: System Architecture & Engineering Trade-offs (Why A over B)
    ========================================================================== */
 .project-block {
   padding: clamp(20px, 2.6vw, 28px);
@@ -700,10 +842,6 @@ a:hover { color: var(--accent-hover); }
   font-weight: 600;
   color: var(--verified);
 }
-.project-status.active {
-  background: var(--amber-soft);
-  color: var(--amber);
-}
 
 .project-subtitle {
   margin-top: 6px;
@@ -712,158 +850,9 @@ a:hover { color: var(--accent-hover); }
   color: var(--accent);
 }
 
-/* Dual-color inline emphasis */
-.hl {
-  color: var(--hl-blue);
-  font-weight: 700;
-}
-
-.em {
-  color: var(--em-ink);
-  font-weight: 700;
-}
-
-.proj-lead {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 12px 15px;
-  background: var(--lead-bg);
-  border: 1px solid var(--lead-border);
-  border-left: 3px solid var(--lead-accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: var(--text-body);
-  line-height: 1.58;
-  color: var(--text);
-}
-
-.proj-lead-label {
-  flex-shrink: 0;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--lead-accent);
-  white-space: nowrap;
-}
-
-.proj-mod-list {
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.proj-mod {
-  padding: 14px 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--mod-accent);
-  border-radius: var(--radius-md);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: border-color 150ms var(--ease);
-}
-.proj-mod:hover {
-  border-color: var(--border-strong);
-  border-left-color: var(--accent);
-}
-
-.proj-mod-title {
-  font-size: var(--text-body);
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.35;
-}
-
-.proj-mod-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.proj-mod-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: var(--text-sm);
-  line-height: 1.56;
-  color: var(--text-secondary);
-}
-
-.mod-pill {
-  flex-shrink: 0;
-  width: 68px;
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  line-height: 1.45;
-  margin-top: 1px;
-  white-space: nowrap;
-  border: 1px solid transparent;
-}
-
-.mod-pill.pill-arch {
-  background: var(--pill-arch-bg);
-  border-color: var(--pill-arch-border);
-  color: var(--pill-arch-ink);
-}
-
-.mod-pill.pill-risk {
-  background: var(--pill-risk-bg);
-  border-color: var(--pill-risk-border);
-  color: var(--pill-risk-ink);
-}
-
-.mod-pill.pill-res {
-  background: var(--pill-res-bg);
-  border-color: var(--pill-res-border);
-  color: var(--pill-res-ink);
-}
-
-.proj-mod-text {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Fallback highlights */
-.project-highlights {
-  margin-top: 16px;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.highlight-item {
-  padding: 13px 15px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-top: 2px solid var(--accent);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.highlight-tag {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.highlight-text {
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--text-secondary);
-}
-
 /* Architecture Figure */
 .arch-block {
-  margin-top: 18px;
+  margin-top: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -894,6 +883,43 @@ a:hover { color: var(--accent-hover); }
   border-top: 1px solid var(--border);
   background: var(--surface-subtle);
   font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* 3-Column Engineering Trade-offs (Why A over B) */
+.tradeoff-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tradeoff-card {
+  padding: 15px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 150ms var(--ease);
+}
+.tradeoff-card:hover {
+  border-color: var(--border-strong);
+  border-top-color: var(--accent);
+}
+
+.tradeoff-q {
+  font-size: var(--text-body);
+  font-weight: 750;
+  line-height: 1.38;
+  color: var(--text);
+}
+
+.tradeoff-a {
+  font-size: var(--text-sm);
+  line-height: 1.58;
   color: var(--text-secondary);
 }
 
@@ -933,9 +959,7 @@ a:hover { color: var(--accent-hover); }
   transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
 
-.detail-drawer-summary::-webkit-details-marker {
-  display: none;
-}
+.detail-drawer-summary::-webkit-details-marker { display: none; }
 
 .detail-drawer-summary::after {
   content: "";
@@ -964,13 +988,8 @@ a:hover { color: var(--accent-hover); }
   color: var(--accent);
 }
 
-.detail-drawer-body {
-  padding: 16px;
-}
-
-.detail-drawer-body > :first-child {
-  margin-top: 0;
-}
+.detail-drawer-body { padding: 16px; }
+.detail-drawer-body > :first-child { margin-top: 0; }
 
 .detail-drawer.is-boundary {
   border-color: var(--amber-border);
@@ -1078,7 +1097,7 @@ a:hover { color: var(--accent-hover); }
 
 .data-table td { color: var(--text-secondary); }
 
-/* Milestone Strip — 8 items arranged cleanly in 4x2 grid */
+/* Milestone Strip — 8 items in 4x2 grid */
 .milestone-strip {
   margin-top: 10px;
   padding: 0;
@@ -1164,111 +1183,6 @@ a:hover { color: var(--accent-hover); }
 }
 
 /* ==========================================================================
-   Section 3: Bench Debugging Cases
-   ========================================================================== */
-.case-list {
-  display: grid;
-  gap: 16px;
-}
-
-.case-row {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.43fr) minmax(0, 1fr);
-  gap: 18px 32px;
-  padding: 20px 22px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 150ms var(--ease);
-}
-.case-row:hover {
-  border-color: var(--border-strong);
-}
-
-.case-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.case-title {
-  font-size: 1rem;
-  font-weight: 750;
-  line-height: 1.4;
-  color: var(--text);
-}
-
-.case-results {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-.case-results > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.case-results dd {
-  font-size: 0.9rem;
-  font-weight: 750;
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-.case-results dt {
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-
-.case-figure-link {
-  align-self: flex-start;
-  padding: 4px 10px;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent);
-  cursor: pointer;
-  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
-}
-.case-figure-link:hover {
-  border-color: var(--accent);
-  background: var(--surface-hover);
-}
-
-.case-steps {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-}
-
-.case-step {
-  display: grid;
-  grid-template-columns: 78px minmax(0, 1fr);
-  gap: 10px;
-  align-items: baseline;
-}
-
-.case-step dt {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.case-step dd {
-  font-size: var(--text-body);
-  color: var(--text-secondary);
-  max-width: 65ch;
-}
-
-/* ==========================================================================
    Section 4: Evidence Table, Secondary Gallery & Boundaries
    ========================================================================== */
 .evidence-toolbar {
@@ -1291,9 +1205,7 @@ a:hover { color: var(--accent-hover); }
   padding: 6px 0;
 }
 
-.bench-table th[scope="row"] {
-  width: 22%;
-}
+.bench-table th[scope="row"] { width: 22%; }
 
 .bench-table td:last-child {
   width: 104px;
@@ -1383,66 +1295,6 @@ a:hover { color: var(--accent-hover); }
 }
 
 /* ==========================================================================
-   Section 5: Industrial Background & Capability Matrix
-   ========================================================================== */
-.background-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-}
-
-.background-col {
-  padding: 20px 22px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-.background-col h3 {
-  font-size: 1rem;
-  font-weight: 750;
-  color: var(--text);
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 14px;
-}
-
-.exp-period {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  margin-bottom: 12px;
-}
-
-.skill-list {
-  display: grid;
-  gap: 12px;
-}
-
-.skill-row {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.skill-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.skill-row dt {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.skill-row dd {
-  font-size: var(--text-body);
-  color: var(--text-secondary);
-}
-
-/* ==========================================================================
    Footer & Noscript
    ========================================================================== */
 .noscript-note {
@@ -1515,9 +1367,7 @@ a:hover { color: var(--accent-hover); }
   backdrop-filter: blur(4px);
 }
 
-body:has(.lightbox[open]) {
-  overflow: hidden;
-}
+body:has(.lightbox[open]) { overflow: hidden; }
 
 .lightbox-panel {
   width: min(calc(100vw - 32px), 1040px);
@@ -1629,19 +1479,14 @@ body:has(.lightbox[open]) {
   .metric-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .case-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tradeoff-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .milestone-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .case-row,
-  .project-highlights,
-  .background-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 860px) {
-  .proj-mod-list {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1649,12 +1494,12 @@ body:has(.lightbox[open]) {
   .topbar-nav { display: none; }
   .mobile-nav {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-around;
     gap: 2px;
     padding: 5px 12px 6px;
   }
   .mobile-nav .nav-link {
-    padding: 5px 7px;
+    padding: 5px 8px;
     font-size: 0.8125rem;
   }
   html { scroll-padding-top: 102px; }
@@ -1680,13 +1525,11 @@ body:has(.lightbox[open]) {
   .stage-caption {
     min-height: 88px;
   }
-  .proj-lead {
-    flex-direction: column;
-    gap: 4px;
+  .case-compare {
+    grid-template-columns: minmax(0, 1fr);
   }
   .spec-row,
-  .gallery-grid,
-  .skill-row {
+  .gallery-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
@@ -1737,13 +1580,12 @@ body:has(.lightbox[open]) {
   .metric-strip {
     grid-template-columns: minmax(0, 1fr);
   }
-  .case-results {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .case-card,
+  .project-block {
+    padding: 14px;
   }
-  .case-row,
-  .project-block,
-  .background-col {
-    padding: 16px;
+  .case-visual-frame {
+    min-height: 180px;
   }
 }
 
@@ -1769,7 +1611,6 @@ body:has(.lightbox[open]) {
   .topbar,
   .masthead-actions,
   .stage-bar,
-  .case-figure-link,
   .evidence-toolbar,
   .detail-drawer-summary::after,
   .lightbox {
@@ -1778,7 +1619,7 @@ body:has(.lightbox[open]) {
   .page { max-width: none; padding: 0; }
   .section + .section { margin-top: 20pt; padding-top: 14pt; }
   .metric-strip { grid-template-columns: repeat(4, 1fr); }
-  .project-block, .case-row, .background-col, .waveform-stage {
+  .project-block, .case-card, .waveform-stage {
     box-shadow: none;
     break-inside: avoid;
   }

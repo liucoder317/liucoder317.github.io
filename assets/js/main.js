@@ -52,7 +52,7 @@
     return el("details", className ? `detail-drawer ${className}` : "detail-drawer", summary, body);
   }
 
-  // Build ordered lightbox image registry: stage group charts + architectures + secondary figures
+  // Ordered lightbox image registry: stage group charts + architectures + secondary figures
   const allStageCharts = (data.stageGroups || []).flatMap((g) => g.charts);
   const allFigures = [
     ...allStageCharts.map(({ src, title, caption, alt }) => ({ src, title, caption, alt })),
@@ -105,6 +105,34 @@
   }
 
   const openLightbox = setupLightbox(allFigures);
+
+  function setupThemeToggle() {
+    const toggle = byId("theme-toggle");
+    const label = byId("theme-toggle-label");
+    if (!toggle) return;
+
+    function getTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function applyTheme(theme, persist) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      toggle.setAttribute("aria-pressed", String(isDark));
+      toggle.setAttribute("aria-label", isDark ? "切换到浅色主题" : "切换到深色主题");
+      if (label) label.textContent = isDark ? "浅色" : "深色";
+      if (persist) {
+        try {
+          localStorage.setItem("portfolio_theme", theme);
+        } catch (e) {}
+      }
+    }
+
+    applyTheme(getTheme(), false);
+    toggle.addEventListener("click", () => {
+      applyTheme(getTheme() === "dark" ? "light" : "dark", true);
+    });
+  }
 
   function renderOverview() {
     const { meta, metrics, stageGroups } = data;
@@ -224,32 +252,59 @@
     selectGroup(0);
   }
 
-  function setupThemeToggle() {
-    const toggle = byId("theme-toggle");
-    const label = byId("theme-toggle-label");
-    if (!toggle) return;
+  function renderCases() {
+    const cards = data.cases.map((item) => {
+      const img = el("img");
+      img.src = item.figureSrc;
+      img.alt = item.figureAlt;
+      img.loading = "lazy";
 
-    function getTheme() {
-      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    }
+      const figTrigger = el(
+        "button",
+        "case-visual-trigger",
+        el("span", "case-visual-frame", img),
+        el("span", "case-visual-cap", item.figureCaption),
+      );
+      figTrigger.type = "button";
+      figTrigger.setAttribute("aria-haspopup", "dialog");
+      figTrigger.setAttribute("aria-label", `放大查看 ${item.title} 实测图`);
+      figTrigger.addEventListener("click", () => openLightbox(item.figureSrc, figTrigger));
 
-    function applyTheme(theme, persist) {
-      document.documentElement.setAttribute("data-theme", theme);
-      const isDark = theme === "dark";
-      toggle.setAttribute("aria-pressed", String(isDark));
-      toggle.setAttribute("aria-label", isDark ? "切换到浅色主题" : "切换到深色主题");
-      if (label) label.textContent = isDark ? "浅色" : "深色";
-      if (persist) {
-        try {
-          localStorage.setItem("portfolio_theme", theme);
-        } catch (e) {}
-      }
-    }
+      const compareStrip = el(
+        "div",
+        "case-compare",
+        el("div", "compare-col is-before",
+          el("span", "compare-label", "改前痛点"),
+          el("p", "compare-val", item.before)),
+        el("div", "compare-col is-after",
+          el("span", "compare-label", "改后实测"),
+          el("p", "compare-val", item.after)),
+      );
 
-    applyTheme(getTheme(), false);
-    toggle.addEventListener("click", () => {
-      applyTheme(getTheme() === "dark" ? "light" : "dark", true);
+      const steps = el(
+        "dl",
+        "case-steps",
+        ...[
+          ["现象", item.symptom],
+          ["根因一刀", item.action],
+          ["复测验收", item.verify],
+        ].map(([label, text]) => el("div", "case-step", el("dt", "", label), el("dd", "", renderRichText(text)))),
+      );
+
+      const bodyCol = el(
+        "div",
+        "case-body",
+        el("div", "case-head",
+          el("span", "case-source mono", item.tag),
+          el("h3", "case-title", item.title)),
+        compareStrip,
+        steps,
+      );
+
+      return el("article", "case-card", figTrigger, bodyCol);
     });
+
+    byId("cases-content").replaceChildren(el("div", "case-list", ...cards));
   }
 
   function buildLinkRow(label, links, isSecondary) {
@@ -261,50 +316,15 @@
     );
   }
 
-  function buildLeadBar(leadText) {
-    if (!leadText) return "";
+  function buildTradeoffs(tradeoffs) {
     return el(
       "div",
-      "proj-lead",
-      el("span", "proj-lead-label", "产品定位"),
-      el("p", "", renderRichText(leadText)),
-    );
-  }
-
-  function buildModules(modules, fallbackHighlights) {
-    if (Array.isArray(modules) && modules.length > 0) {
-      return el(
-        "div",
-        "proj-mod-list",
-        ...modules.map((mod) => el(
-          "section",
-          "proj-mod",
-          el("h4", "proj-mod-title", mod.title),
-          el(
-            "div",
-            "proj-mod-rows",
-            ...mod.rows.map(({ kind, tag, text }) => el(
-              "div",
-              "proj-mod-row",
-              el("span", `mod-pill pill-${kind || "arch"}`, tag),
-              el("p", "proj-mod-text", renderRichText(text)),
-            )),
-          ),
-        )),
-      );
-    }
-    return buildHighlights(fallbackHighlights || []);
-  }
-
-  function buildHighlights(highlights) {
-    return el(
-      "ul",
-      "project-highlights",
-      ...highlights.map(({ tag, text }) => el(
-        "li",
-        "highlight-item",
-        el("span", "highlight-tag", tag),
-        el("p", "highlight-text", text),
+      "tradeoff-grid",
+      ...tradeoffs.map(({ question, answer }) => el(
+        "section",
+        "tradeoff-card",
+        el("h4", "tradeoff-q", question),
+        el("p", "tradeoff-a", renderRichText(answer)),
       )),
     );
   }
@@ -397,9 +417,8 @@
         el("span", "project-status", foc.status),
       ),
       el("p", "project-subtitle", foc.subtitle),
-      buildLeadBar(foc.lead),
-      buildModules(foc.modules, foc.highlights),
       buildArchBlock(foc.architectureImage),
+      buildTradeoffs(foc.tradeoffs),
       focDrawer,
       el(
         "div",
@@ -453,9 +472,8 @@
         el("span", "project-status", hub.status),
       ),
       el("p", "project-subtitle", hub.subtitle),
-      buildLeadBar(hub.lead),
-      buildModules(hub.modules, hub.highlights),
       buildArchBlock(hub.architectureImage),
+      buildTradeoffs(hub.tradeoffs),
       hubDrawer,
       el(
         "div",
@@ -466,45 +484,6 @@
     );
 
     byId("projects-content").replaceChildren(focBlock, hubBlock);
-  }
-
-  function renderCases() {
-    const rows = data.cases.map((item) => {
-      const results = el(
-        "dl",
-        "case-results",
-        ...item.results.map(({ value, label }) => el(
-          "div",
-          "",
-          el("dd", "mono", value),
-          el("dt", "", label),
-        )),
-      );
-
-      const metaCol = el("div", "case-meta", el("h3", "case-title", item.title), results);
-
-      if (item.lightboxSrc && item.lightboxLabel) {
-        const figBtn = el("button", "case-figure-link", `${item.lightboxLabel} ↗`);
-        figBtn.type = "button";
-        figBtn.setAttribute("aria-haspopup", "dialog");
-        figBtn.addEventListener("click", () => openLightbox(item.lightboxSrc, figBtn));
-        metaCol.append(figBtn);
-      }
-
-      const steps = el(
-        "dl",
-        "case-steps",
-        ...[
-          ["现象", item.symptom],
-          ["根因与改法", item.action],
-          ["复测", item.verify],
-        ].map(([label, text]) => el("div", "case-step", el("dt", "", label), el("dd", "", renderRichText(text)))),
-      );
-
-      return el("article", "case-row", metaCol, steps);
-    });
-
-    byId("cases-content").replaceChildren(el("div", "case-list", ...rows));
   }
 
   function renderEvidence() {
@@ -642,30 +621,6 @@
     );
   }
 
-  function renderBackground() {
-    const { experience, skills } = data.background;
-    const expCol = el(
-      "div",
-      "background-col",
-      el("h3", "", experience.heading),
-      el("p", "exp-period", experience.period),
-      el("ul", "plain-list", ...experience.bullets.map((text) => el("li", "", renderRichText(text)))),
-    );
-
-    const skillCol = el(
-      "div",
-      "background-col",
-      el("h3", "", "核心技术与验证工具"),
-      el(
-        "dl",
-        "skill-list",
-        ...skills.map(({ label, value }) => el("div", "skill-row", el("dt", "", label), el("dd", "", renderRichText(value)))),
-      ),
-    );
-
-    byId("background-content").replaceChildren(el("div", "background-grid", expCol, skillCol));
-  }
-
   function setupNavigation() {
     const navLists = [...document.querySelectorAll("[data-nav]")].map((nav) => {
       const links = data.nav.map(({ id, label }) => anchor(label, `#${id}`, "nav-link"));
@@ -679,7 +634,7 @@
     let active = -1;
 
     function mark() {
-      const headerHeight = topbar ? topbar.getBoundingClientRect().height : 58;
+      const headerHeight = topbar ? topbar.getBoundingClientRect().height : 54;
       const offset = headerHeight + 32;
       const atBottom = window.scrollY > 0 &&
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
@@ -726,10 +681,9 @@
 
   setupThemeToggle();
   renderOverview();
-  renderProjects();
   renderCases();
+  renderProjects();
   renderEvidence();
-  renderBackground();
   setupNavigation();
   setupPrintDrawers();
 })();

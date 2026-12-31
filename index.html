@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="liucoder317 工程作品集（深圳 · 3 年机器人关节及工业伺服/步进驱动器研发）。STM32G431 纯 C 单关节 FOC 伺服（604.2 Hz 电流环带宽、齿槽前馈速度 RMS 降 74.67%、325/325 单测）与三板 CAN 安全联锁中枢（100 轮高负载急停 ≤ 400.2 µs）。">
+  <meta name="description" content="liucoder317 电机控制与具身机器人关节伺服台架实测档案：STM32G431 纯 C 单关节 FOC 伺服（604.2 Hz 电流环带宽、齿槽前馈速度 RMS 降 74.67%）与 STM32G0B1 FreeRTOS 三板 CAN 安全中枢（100 轮高负载急停 ≤ 400.2 µs）波形、排障对比与工程取舍。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://liucoder317.github.io/">
-  <meta property="og:title" content="liucoder317 · 电机控制与具身机器人关节伺服工程档案">
-  <meta property="og:description" content="STM32G431 纯 C 单关节 FOC 伺服（604.2 Hz 电流环带宽、齿槽前馈与 Kt 双法标定）与 STM32G0B1 FreeRTOS 三板 CAN 运控中枢（100 轮高负载急停 ≤ 400.2 µs）实测工程档案。">
-  <title>liucoder317 · 电机控制与具身机器人关节伺服工程档案</title>
+  <meta property="og:title" content="liucoder317 · 电机控制与关节伺服台架实测档案">
+  <meta property="og:description" content="原始波形、优化前后对比、关键工程取舍与硬件边界：STM32G431 纯 C FOC 伺服与三板 CAN 安全联锁中枢实测展示。">
+  <title>liucoder317 · 电机控制与关节伺服台架实测档案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230B5563'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>
     (function () {
@@ -20,9 +20,9 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261231a">
-  <script defer src="assets/js/profile-data.js?v=20261231a"></script>
-  <script defer src="assets/js/main.js?v=20261231a"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261231b">
+  <script defer src="assets/js/profile-data.js?v=20261231b"></script>
+  <script defer src="assets/js/main.js?v=20261231b"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -39,11 +39,10 @@
       </a>
 
       <nav class="topbar-nav" data-nav aria-label="主导航">
-        <a class="nav-link" href="#overview">核心实测</a>
-        <a class="nav-link" href="#projects">公开工程</a>
-        <a class="nav-link" href="#cases">排障案例</a>
+        <a class="nav-link" href="#overview">实测波形</a>
+        <a class="nav-link" href="#cases">排障对比</a>
+        <a class="nav-link" href="#projects">架构取舍</a>
         <a class="nav-link" href="#evidence">数据与边界</a>
-        <a class="nav-link" href="#background">背景与能力</a>
       </nav>
 
       <div class="topbar-actions">
@@ -67,22 +66,21 @@
     </div>
 
     <nav class="mobile-nav" data-nav aria-label="移动端导航">
-      <a class="nav-link" href="#overview">核心实测</a>
-      <a class="nav-link" href="#projects">公开工程</a>
-      <a class="nav-link" href="#cases">排障案例</a>
+      <a class="nav-link" href="#overview">实测波形</a>
+      <a class="nav-link" href="#cases">排障对比</a>
+      <a class="nav-link" href="#projects">架构取舍</a>
       <a class="nav-link" href="#evidence">数据与边界</a>
-      <a class="nav-link" href="#background">背景与能力</a>
     </nav>
   </header>
 
   <main class="page" id="content" tabindex="-1">
-    <!-- Section 1: Compact Masthead + Measured KPI Strip + Full-Above-The-Fold Waveform Stage -->
+    <!-- Section 1: Compact Masthead + Measured KPI Strip + Interactive Waveform Stage -->
     <section class="section overview-section" id="overview" aria-labelledby="masthead-title">
       <div class="masthead">
         <div class="masthead-main">
-          <h1 class="masthead-title" id="masthead-title">嵌入式软件工程师 · 电机控制与具身机器人关节伺服</h1>
-          <p class="masthead-meta" id="masthead-meta">liucoder317 · 深圳 · 3 年机器人关节及工业伺服/步进驱动器研发（STM32 / 功率级保护 / CANopen &amp; EtherCAT 联调 / EOL 产测）</p>
-          <p class="masthead-summary" id="masthead-summary">聚焦具身机器人关节伺服与异构多轴实时运控：独立完成 STM32G431 纯 C 有感三环 FOC 伺服与 STM32G0B1 FreeRTOS 三板 CAN 安全联锁中枢的架构设计、风险收敛与台架量化验证，所有数据与波形均可回溯源码和原始日志。</p>
+          <h1 class="masthead-title" id="masthead-title">电机控制与具身机器人关节伺服 · 台架实测档案</h1>
+          <p class="masthead-meta" id="masthead-meta">liucoder317 · STM32G431 纯 C 单关节 FOC 伺服 &amp; STM32G0B1 FreeRTOS 三板 CAN 安全中枢</p>
+          <p class="masthead-summary" id="masthead-summary">这里放的是简历 1 页纸塞不下的原始波形、优化前后对比、关键工程取舍与硬件边界声明；所有图表和数据均可一键回溯 GitHub 源码与原始台架日志。</p>
         </div>
         <div class="masthead-actions">
           <a class="btn-primary" id="masthead-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">查看 GitHub 源码</a>
@@ -102,7 +100,7 @@
         <div class="metric-cell">
           <dt>齿槽前馈抑振 · Kt 标定</dt>
           <dd class="metric-value mono">-74.67%</dd>
-          <dd class="metric-note">正/反速度周期 RMS 降 71.55% / 74.67% · BEMF Kt 0.028368 N·m/A</dd>
+          <dd class="metric-note">速度周期 RMS 降 71.55% / 74.67% · BEMF Kt 0.028368 N·m/A</dd>
         </div>
         <div class="metric-cell">
           <dt>399 万拍全 ISR 峰值</dt>
@@ -133,43 +131,35 @@
       </div>
     </section>
 
-    <!-- Section 2: Public Projects -->
+    <!-- Section 2: Visual Before/After Bench Debugging & Optimization Cases -->
+    <section class="section" id="cases" aria-labelledby="cases-title">
+      <div class="section-head">
+        <h2 class="section-title" id="cases-title">实机排障与优化对比</h2>
+        <p class="section-desc">四个台架联调里实打实踩过的坑：左侧直出实测波形与状态机图（点击放大），右侧拆解“改前痛点 → 定位一刀 → 复测量化变化”。</p>
+      </div>
+      <div id="cases-content"></div>
+    </section>
+
+    <!-- Section 3: System Architecture & Engineering Trade-offs (Why A over B) -->
     <section class="section" id="projects" aria-labelledby="projects-title">
       <div class="section-head">
-        <h2 class="section-title" id="projects-title">公开工程</h2>
-        <p class="section-desc">按“架构规划 → 风险收敛 → 量化验收”呈现两个逐字节共用 CAN 协议的开源工程，硬件细表与代码目录按需展开查看。</p>
+        <h2 class="section-title" id="projects-title">系统架构与关键工程取舍</h2>
+        <p class="section-desc">不重复简历里的功能罗列，直接摊开两个开源工程的系统架构图，以及每个核心架构背后的“为什么选 A 不选 B”。</p>
       </div>
       <div id="projects-content">
         <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 与 <a href="https://github.com/liucoder317/can-motion-hub" target="_blank" rel="noopener noreferrer">can-motion-hub</a>。</p>
       </div>
     </section>
 
-    <!-- Section 3: Bench Debugging Cases -->
-    <section class="section" id="cases" aria-labelledby="cases-title">
-      <div class="section-head">
-        <h2 class="section-title" id="cases-title">实机排障案例</h2>
-        <p class="section-desc">四个台架联调中实际遇到的问题，按“现象 → 根因与改法 → 复测”精炼记录，支持一键放大对应波形与状态机图。</p>
-      </div>
-      <div id="cases-content"></div>
-    </section>
-
-    <!-- Section 4: Measured Evidence Table, Gallery & Boundaries -->
+    <!-- Section 4: Measured Evidence Table, Secondary Gallery & Boundaries -->
     <section class="section" id="evidence" aria-labelledby="evidence-title">
       <div class="section-head">
-        <h2 class="section-title" id="evidence-title">实测数据与已知边界</h2>
-        <p class="section-desc">默认展示 7 项核心实测，可按类别切换全部 15 项记录；其余底层截图与硬件边界收敛在底部折叠区。</p>
+        <h2 class="section-title" id="evidence-title">台架实测总表与已知边界</h2>
+        <p class="section-desc">默认展示 7 项核心实测，可按类别切换全部 15 项记录；其余底层波形截图与已知硬件边界收敛在底部折叠区。</p>
       </div>
       <div id="evidence-content">
         <p>完整记录见 <a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">foc-joint-servo 实测日志</a> 与 <a href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">can-motion-hub 实测日志</a>。</p>
       </div>
-    </section>
-
-    <!-- Section 5: Industrial Background & Capability Matrix -->
-    <section class="section" id="background" aria-labelledby="background-title">
-      <div class="section-head">
-        <h2 class="section-title" id="background-title">工业背景与能力清单</h2>
-      </div>
-      <div id="background-content"></div>
     </section>
 
     <noscript>
@@ -181,7 +171,7 @@
     <footer class="site-footer">
       <div class="footer-meta">
         <span class="mono footer-handle">liucoder317</span>
-        <span>深圳 · 嵌入式软件工程师（电机控制 / 具身机器人关节伺服）</span>
+        <span>深圳 · 电机控制与具身机器人关节伺服工程实测档案</span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
