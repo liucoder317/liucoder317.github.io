@@ -603,7 +603,7 @@
     );
 
     const galleryDrawer = buildDrawer(
-      `展开项目一（foc-joint-servo）其余 ${secondaryGallery.length} 张底层实测波形与台架截图`,
+      `展开其余 ${secondaryGallery.length} 张底层实测波形、BEMF 拟合与台架截图`,
       "",
       galleryGrid,
     );

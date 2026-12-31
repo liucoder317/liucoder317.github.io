@@ -43,7 +43,7 @@ window.PROFILE_DATA = {
     {
       id: "foc",
       label: "项目一 · foc-joint-servo",
-      sub: "FOC 闭环带宽、死区前馈辨识与位置控制",
+      sub: "FOC 闭环带宽、齿槽抑振、双法 Kt 标定与位置闭环",
       charts: [
         {
           tab: "电流环扫频伯德图",
@@ -60,11 +60,18 @@ window.PROFILE_DATA = {
           alt: "24 V 锁轴 1 A 电流阶跃实测与分段 ZOH 离散模型叠图",
         },
         {
-          tab: "500 rpm 速度阶跃",
-          src: "assets/images/foc/m4_3_speed_step_500rpm.svg",
-          title: "24 V 裸轴 0 到 500 rpm 速度阶跃",
-          caption: "24 V 裸轴工况，速度超调 7.33%，稳定时间 146 ms，母线电压峰值 24.24 V，快环控制链峰值 13.48 µs，256 帧零故障。",
-          alt: "0 到 500 rpm 速度阶跃实测曲线，附 q 轴电流和母线电压波形",
+          tab: "齿槽前馈 A/B 抑振",
+          src: "assets/images/foc/m3_cogging_ab_pos.svg",
+          title: "256 点齿槽与库仑摩擦前馈 A/B 低速抑振实测（±2.0 rad/s）",
+          caption: "±2.0 rad/s 整圈辨识库仑摩擦 0.1315 A 与 256 点 1～48 阶谐波表回填 Flash；A/B 实测速度周期 RMS 降 71.55%（正）/ 74.67%（反），峰峰值降 64.19% / 61.91%，1 kHz PI 反馈电流 RMS 降 65.50% / 67.76%。",
+          alt: "开启与关闭 256 点齿槽前馈后的低速整圈周期速度波动 A/B 对比曲线",
+        },
+        {
+          tab: "双法 Kt 摆臂拟合",
+          src: "assets/images/foc/m3_kt_swing_fit.svg",
+          title: "固定双挂销摆臂作差法 Kt 标定拟合（12 趟 0-GAP）",
+          caption: "固定双挂销摆臂作差（12 趟 0-GAP，绝对机械角对齐）得 0.026656～0.027101 N·m/A（两臂均值差 0.22%，最小 R² = 0.99353）；较 36 趟裸轴 BEMF 法 0.028368 N·m/A（R² = 0.9999992）差 -4.47%～-6.03%，待独立表计核校电流增益。",
+          alt: "固定双挂销摆臂载重减空臂电流差随机械角拟合曲线",
         },
         {
           tab: "CAN 20 轮往返定位",
@@ -78,8 +85,15 @@ window.PROFILE_DATA = {
     {
       id: "hub",
       label: "项目二 · can-motion-hub",
-      sub: "三板 CAN 高负载急停、总线仲裁与精简六态机",
+      sub: "三板真机实拍联动、高负载急停分布与精简六态机",
       charts: [
+        {
+          tab: "三板真机联动实拍",
+          src: "assets/images/can/can_3board_demo_preview.gif",
+          title: "三板异构多轴 CAN 真机联动与急停安全锁存实拍（GIF）",
+          caption: "实拍三板（G0B1 主站 + G431 旋转 FOC + F405 隔离步进滑台）联动：滑台回零与闭环运行 → FOC 抬臂约 93° 保持 → 下发 0x000 急停瞬间撤力矩垂落锁存 → 未解除急停拒收 reset → 两步解锁回 IDLE（M2+M3 混合固件功能与安全门禁展示，不替代 M2 100 轮 75～80% 高负载时延实测）。",
+          alt: "三板 CAN 异构多轴台架真机联动与 0x000 急停撤力矩锁存实拍动图",
+        },
         {
           tab: "100 轮急停与 ISR 预算",
           src: "assets/images/can/03_estop_and_isr_benchmarks.png",
@@ -88,14 +102,21 @@ window.PROFILE_DATA = {
           alt: "三板 75 至 80% 负载 100 轮双轴急停延迟分布、G431 399 万拍全 ISR 时间预算与三板运行栈水位图",
         },
         {
-          tab: "三板拓扑与仲裁优先级",
+          tab: "实拍三板台架",
+          src: "assets/images/can/can_3board_bench_real_1080p.jpg",
+          title: "三板异构多轴 CAN 500 kbps 实拍硬件台架",
+          caption: "左侧为 42EM64 PMSM（2040 铝型材底座 + 铸铁 G 字夹）与 STM32G431 FOC 驱动板；中部为直线步进滑台；右侧为 STM32F405 隔离步进从站与 STM32G0B1 FreeRTOS 主站，经 PCT-213 端子与 20 AWG 硅胶线手拉手组网（整线终端 60.5 Ω）。",
+          alt: "三板异构多轴 CAN 联调真实硬件台架俯拍照片",
+        },
+        {
+          tab: "三板拓扑与仲裁",
           src: "assets/images/can/01_can_3board_topology.png",
           title: "三板异构多轴 CAN 拓扑与 11-bit 仲裁优先级",
           caption: "四节点手拉手物理拓扑（断电整线 60.5 Ω、F405 端子交叉线序与联调共参考地 1.3 Ω 实测口径）及 0x000～0x700 硬件仲裁优先级分配。",
           alt: "三板异构多轴 CAN 500 kbps 物理层拓扑与 11-bit CAN ID 仲裁优先级图",
         },
         {
-          tab: "精简六态机与锁存门禁",
+          tab: "精简六态机与门禁",
           src: "assets/images/can/04_cia402_safety_state_machine.png",
           title: "三板共用精简六态机（参照 CiA 402 习惯）与分级锁存门禁",
           caption: "common/can_proto/ 共享六态机跃迁规则、单向 FAULT_LATCHED 退出门禁，以及硬故障禁远程清除与可恢复故障白名单边界。",
@@ -137,9 +158,9 @@ window.PROFILE_DATA = {
       symptom: "裸轴齿槽转矩与静摩擦吃掉 0.22～0.25 A，低刚度出现 -12.83 rad/s 反弹；直接拉高位置增益则把穿越频率推向测速低通相移峰。",
       action: "四轮速位增益整定避开相移区并加母线再生限流；进一步在 ±2.0 rad/s 整圈辨识库仑摩擦（0.1315 A）与 **256 点 1～48 阶齿槽谐波前馈表**回填 Flash。",
       verify: "CAN 500 kbps / 200 Hz 连跑 20 轮往返，自持编码器最大误差 **0.010 / 0.008 rad（极差 ≤ 0.008 rad，0 丢帧）**；开启齿槽前馈后速度周期 RMS 降 **71.55%（正）/ 74.67%（反）**。",
-      figureSrc: "assets/images/foc/m5_pos_repeat_20cycles.svg",
-      figureAlt: "经典 CAN 500 kbps 20 轮往返定位误差折线图",
-      figureCaption: "经典 CAN 200 Hz 20 轮往返定位误差曲线（点击放大）",
+      figureSrc: "assets/images/foc/m3_cogging_ab_pos.svg",
+      figureAlt: "开启与关闭 256 点齿槽前馈后的低速周期速度波动 A/B 对比图",
+      figureCaption: "256 点齿槽/摩擦前馈 A/B 抑振对比图（点击放大）",
     },
     {
       tag: "can-motion-hub · 多轴并发与安全锁存",
@@ -294,6 +315,18 @@ window.PROFILE_DATA = {
     ],
     secondaryGallery: [
       {
+        src: "assets/images/foc/m3_kt_bemf_fit.svg",
+        title: "裸轴反电动势法 Kt 线性拟合（36 趟）",
+        caption: "不同方向与死区补偿下的反电动势线性拟合：deadtime = 0.22 V 得 Kt = 0.028368 N·m/A（R² = 0.9999992）。",
+        alt: "36 趟裸轴反电动势法 q 轴净电压随机械角速度线性拟合图",
+      },
+      {
+        src: "assets/images/foc/m4_3_speed_step_500rpm.svg",
+        title: "24 V 裸轴 0 到 500 rpm 速度阶跃",
+        caption: "24 V 裸轴工况，速度超调 7.33%，稳定时间 146 ms，母线电压峰值 24.24 V，快环控制链峰值 13.48 µs。",
+        alt: "0 到 500 rpm 速度阶跃实测曲线，附 q 轴电流和母线电压波形",
+      },
+      {
         src: "assets/images/foc/iv_deadtime_fit.svg",
         title: "8 点双极性 I-V 拟合",
         caption: "分离出实板等效相电阻 0.317 Ω 和死区压降 0.29 V，拟合 R² = 0.9997。",
@@ -325,7 +358,7 @@ window.PROFILE_DATA = {
       "can-motion-hub 三板联调中，F405 按配置 A（原厂无 PB13 硬限位回读飞线）实测；单板隔离断电测得 OL，共用 24 V 分线器联调实测 1.3 Ω，按共参考地台架口径记录；急停延迟为 PA15 入槽到从站切力矩严格上界。",
       "协议采用参照 CiA 402 习惯的轻量级二进制精简六态机，不运行完整 CiA 301/402 协议栈。",
       "受控 Bus-Off 物理短接注入（待限能夹具到位）、1000 轮以上长尾压测、外置相电流探头测量与第 5 层机械停稳导出统计均归入后续深化项。",
-      "CAN 0x000 急停广播属于功能级停机（非 SIL/PL STO）；在线交互台与 3D 模型仅作控制时序仿真和装机方案示意，不替代台架实测结论。",
+      "CAN 0x000 急停广播属于功能级停机（非 SIL/PL STO）；三板真机联动实拍动图采用 G0B1/F405 M2 冻结版与 G431 M3 标定兼容版混合固件演示功能与两步安全锁存门禁（未在该混合固件上复测 M2 100 轮 75～80% 高负载时延分布）；在线交互台与 3D 模型仅作控制时序仿真和装机方案示意，不替代台架实测结论。",
     ],
   },
 };
