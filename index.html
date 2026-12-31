@@ -3,16 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="liucoder317 工程作品集（深圳 · 3 年机器人关节及工业伺服/步进驱动器研发）。STM32G431 纯 C 单关节 FOC 伺服电流环带宽 604.2 Hz，三板 75～80% CAN 负载 100 轮双轴急停最大延迟 400.2 / 380.2 µs。">
+  <meta name="description" content="liucoder317 工程作品集（深圳 · 3 年机器人关节及工业伺服/步进驱动器研发）。STM32G431 纯 C 单关节 FOC 伺服（604.2 Hz 电流环带宽、齿槽前馈速度 RMS 降 74.67%、325/325 单测）与三板 CAN 安全联锁中枢（100 轮高负载急停 ≤ 400.2 µs）。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://liucoder317.github.io/">
   <meta property="og:title" content="liucoder317 · 电机控制与具身机器人关节伺服工程档案">
-  <meta property="og:description" content="STM32G431 纯 C 单关节 FOC 伺服（604.2 Hz 电流环带宽）与 STM32G0B1 FreeRTOS 三板 CAN 运控中枢（100 轮高负载急停 ≤ 400.2 µs）实测工程档案。">
+  <meta property="og:description" content="STM32G431 纯 C 单关节 FOC 伺服（604.2 Hz 电流环带宽、齿槽前馈与 Kt 双法标定）与 STM32G0B1 FreeRTOS 三板 CAN 运控中枢（100 轮高负载急停 ≤ 400.2 µs）实测工程档案。">
   <title>liucoder317 · 电机控制与具身机器人关节伺服工程档案</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%230F5C66'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261230b">
-  <script defer src="assets/js/profile-data.js?v=20261230b"></script>
-  <script defer src="assets/js/main.js?v=20261230b"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230B5563'/%3E%3Cpath d='M8 27h7l5-14 7 22 5-14h8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("portfolio_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261231a">
+  <script defer src="assets/js/profile-data.js?v=20261231a"></script>
+  <script defer src="assets/js/main.js?v=20261231a"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">跳到正文</a>
@@ -21,7 +31,7 @@
     <div class="topbar-inner">
       <a class="brand" href="#overview" aria-label="返回顶部 liucoder317">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 13h4l3-8 4 14 3-8h4"/>
           </svg>
         </span>
@@ -37,8 +47,18 @@
       </nav>
 
       <div class="topbar-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色或浅色主题" aria-pressed="false">
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <span class="theme-toggle-text" id="theme-toggle-label">深色</span>
+        </button>
         <a class="nav-ext" id="topbar-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
             <path d="M12 2C6.48 2 2 6.58 2 12.24c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05a9.35 9.35 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.22 10.22 0 0 0 22 12.24C22 6.58 17.52 2 12 2z"/>
           </svg>
           <span>GitHub</span>
@@ -56,19 +76,20 @@
   </header>
 
   <main class="page" id="content" tabindex="-1">
-    <!-- Section 1: Masthead + Measured Metrics + Core Waveform Stage -->
+    <!-- Section 1: Compact Masthead + Measured KPI Strip + Full-Above-The-Fold Waveform Stage -->
     <section class="section overview-section" id="overview" aria-labelledby="masthead-title">
       <div class="masthead">
         <div class="masthead-main">
           <h1 class="masthead-title" id="masthead-title">嵌入式软件工程师 · 电机控制与具身机器人关节伺服</h1>
           <p class="masthead-meta" id="masthead-meta">liucoder317 · 深圳 · 3 年机器人关节及工业伺服/步进驱动器研发（STM32 / 功率级保护 / CANopen &amp; EtherCAT 联调 / EOL 产测）</p>
-          <p class="masthead-summary" id="masthead-summary">聚焦具身机器人关节伺服与异构多轴运控：独立完成 STM32G431 纯 C 有感三环 FOC 伺服与 STM32G0B1 FreeRTOS 三板 CAN 运动控制中枢的架构规划、风险收敛与台架量化验证，所有数据与波形均可回溯源码和原始日志。</p>
+          <p class="masthead-summary" id="masthead-summary">聚焦具身机器人关节伺服与异构多轴实时运控：独立完成 STM32G431 纯 C 有感三环 FOC 伺服与 STM32G0B1 FreeRTOS 三板 CAN 安全联锁中枢的架构设计、风险收敛与台架量化验证，所有数据与波形均可回溯源码和原始日志。</p>
         </div>
         <div class="masthead-actions">
           <a class="btn-primary" id="masthead-github" href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">查看 GitHub 源码</a>
-          <a class="text-link" id="masthead-log" href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">FOC 实测日志 ↗</a>
-          <a class="text-link" id="masthead-can-log" href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">三板 CAN 日志 ↗</a>
-          <a class="text-link" href="demos/foc-svpwm-timing-lab.html" target="_blank" rel="noopener noreferrer">FOC 时序交互台 ↗</a>
+          <div class="masthead-sublinks">
+            <a class="text-link" id="masthead-log" href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">FOC 实测日志 ↗</a>
+            <a class="text-link" id="masthead-can-log" href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">三板 CAN 日志 ↗</a>
+          </div>
         </div>
       </div>
 
@@ -76,30 +97,32 @@
         <div class="metric-cell">
           <dt>FOC 电流环闭环带宽</dt>
           <dd class="metric-value mono">604.2 Hz</dd>
-          <dd class="metric-note">项目一 · 24 V 锁轴 14 点片内扫频，反推开环相位裕度 83.9°</dd>
+          <dd class="metric-note">24 V 锁轴 14 点扫频 · PM 83.9° · 死区前馈超调 3.47%</dd>
         </div>
         <div class="metric-cell">
-          <dt>死区前馈阶跃超调</dt>
-          <dd class="metric-value mono">3.47%</dd>
-          <dd class="metric-note">项目一 · +1 A 阶跃由 12.58% 降到 3.47%，上升 0.55 ms</dd>
+          <dt>齿槽前馈抑振 · Kt 标定</dt>
+          <dd class="metric-value mono">-74.67%</dd>
+          <dd class="metric-note">正/反速度周期 RMS 降 71.55% / 74.67% · BEMF Kt 0.028368 N·m/A</dd>
         </div>
         <div class="metric-cell">
           <dt>399 万拍全 ISR 峰值</dt>
           <dd class="metric-value mono">28.08 µs</dd>
-          <dd class="metric-note">项目二 · 三板联调 0 超时（&lt; 50 µs）；快环写 CCR 峰值 14.51 µs</dd>
+          <dd class="metric-note">三板联调 0 超时（&lt; 50 µs）· 快环写 CCR 14.51 µs · 325 单测</dd>
         </div>
         <div class="metric-cell">
-          <dt>100 轮高负载急停</dt>
+          <dt>100 轮高负载双轴急停</dt>
           <dd class="metric-value mono">≤ 400.2 µs</dd>
-          <dd class="metric-note">项目二 · 75～80% 负载 G431 400.2 / F405 380.2 µs（≤ 1 ms，0 错帧）</dd>
+          <dd class="metric-note">75～80% 负载 G431 400.2 / F405 380.2 µs（≤ 1 ms，0 错帧）</dd>
         </div>
       </dl>
 
       <div class="waveform-stage" id="waveform-stage">
-        <div class="stage-project-bar" id="stage-groups" role="tablist" aria-label="按项目切换实测图组"></div>
-        <div class="stage-bar">
-          <div class="tablist" id="stage-tabs" role="tablist" aria-label="核心实测波形切换"></div>
-          <button class="stage-zoom" id="stage-zoom" type="button" aria-haspopup="dialog">放大原图</button>
+        <div class="stage-controls">
+          <div class="stage-project-bar" id="stage-groups" role="tablist" aria-label="按项目切换实测图组"></div>
+          <div class="stage-bar">
+            <div class="tablist" id="stage-tabs" role="tablist" aria-label="核心实测波形切换"></div>
+            <button class="stage-zoom" id="stage-zoom" type="button" aria-haspopup="dialog">放大原图</button>
+          </div>
         </div>
         <figure class="stage-figure">
           <button class="stage-canvas" id="stage-canvas" type="button" aria-haspopup="dialog" aria-label="放大查看电流环片内扫频伯德图">
@@ -114,7 +137,7 @@
     <section class="section" id="projects" aria-labelledby="projects-title">
       <div class="section-head">
         <h2 class="section-title" id="projects-title">公开工程</h2>
-        <p class="section-desc">按“架构规划 → 风险收敛 → 量化验证”呈现两个共享 CAN 协议的开源工程，硬件细表与代码目录按需展开查看。</p>
+        <p class="section-desc">按“架构规划 → 风险收敛 → 量化验收”呈现两个逐字节共用 CAN 协议的开源工程，硬件细表与代码目录按需展开查看。</p>
       </div>
       <div id="projects-content">
         <p><a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a> 与 <a href="https://github.com/liucoder317/can-motion-hub" target="_blank" rel="noopener noreferrer">can-motion-hub</a>。</p>
@@ -125,7 +148,7 @@
     <section class="section" id="cases" aria-labelledby="cases-title">
       <div class="section-head">
         <h2 class="section-title" id="cases-title">实机排障案例</h2>
-        <p class="section-desc">四个台架联调中实际遇到的问题，按“现象 → 根因与改法 → 复测”精炼记录。</p>
+        <p class="section-desc">四个台架联调中实际遇到的问题，按“现象 → 根因与改法 → 复测”精炼记录，支持一键放大对应波形与状态机图。</p>
       </div>
       <div id="cases-content"></div>
     </section>
@@ -134,7 +157,7 @@
     <section class="section" id="evidence" aria-labelledby="evidence-title">
       <div class="section-head">
         <h2 class="section-title" id="evidence-title">实测数据与已知边界</h2>
-        <p class="section-desc">默认展示 6 项核心实测，可按类别切换全部 13 项记录；其余底层截图与硬件边界收敛在底部折叠区。</p>
+        <p class="section-desc">默认展示 7 项核心实测，可按类别切换全部 15 项记录；其余底层截图与硬件边界收敛在底部折叠区。</p>
       </div>
       <div id="evidence-content">
         <p>完整记录见 <a href="https://github.com/liucoder317/foc-joint-servo/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">foc-joint-servo 实测日志</a> 与 <a href="https://github.com/liucoder317/can-motion-hub/blob/main/docs/test-log.md" target="_blank" rel="noopener noreferrer">can-motion-hub 实测日志</a>。</p>
@@ -157,14 +180,14 @@
 
     <footer class="site-footer">
       <div class="footer-meta">
-        <span class="mono">liucoder317</span>
+        <span class="mono footer-handle">liucoder317</span>
         <span>深圳 · 嵌入式软件工程师（电机控制 / 具身机器人关节伺服）</span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/liucoder317" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
         <a href="https://github.com/liucoder317/foc-joint-servo" target="_blank" rel="noopener noreferrer">foc-joint-servo</a>
         <a href="https://github.com/liucoder317/can-motion-hub" target="_blank" rel="noopener noreferrer">can-motion-hub</a>
-        <a href="demos/foc-svpwm-timing-lab.html" target="_blank" rel="noopener noreferrer">FOC 时序台</a>
+        <a href="demos/foc-svpwm-timing-lab.html" target="_blank" rel="noopener noreferrer">FOC 时序交互台</a>
       </div>
     </footer>
   </main>

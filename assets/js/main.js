@@ -224,10 +224,38 @@
     selectGroup(0);
   }
 
-  function buildLinkRow(label, links) {
+  function setupThemeToggle() {
+    const toggle = byId("theme-toggle");
+    const label = byId("theme-toggle-label");
+    if (!toggle) return;
+
+    function getTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function applyTheme(theme, persist) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      toggle.setAttribute("aria-pressed", String(isDark));
+      toggle.setAttribute("aria-label", isDark ? "切换到浅色主题" : "切换到深色主题");
+      if (label) label.textContent = isDark ? "浅色" : "深色";
+      if (persist) {
+        try {
+          localStorage.setItem("portfolio_theme", theme);
+        } catch (e) {}
+      }
+    }
+
+    applyTheme(getTheme(), false);
+    toggle.addEventListener("click", () => {
+      applyTheme(getTheme() === "dark" ? "light" : "dark", true);
+    });
+  }
+
+  function buildLinkRow(label, links, isSecondary) {
     return el(
       "div",
-      "link-row",
+      isSecondary ? "link-row is-secondary" : "link-row",
       el("span", "link-row-label", label),
       ...links.map((item) => anchor(`${item.label} ↗`, item.url)),
     );
@@ -376,8 +404,8 @@
       el(
         "div",
         "link-groups",
-        buildLinkRow("源码与实测文档：", foc.docLinks),
-        buildLinkRow("交互实验台与 3D 示意（原理与方案模型，不替代台架实测）：", foc.demoLinks),
+        buildLinkRow("源码与实测文档：", foc.docLinks, false),
+        buildLinkRow("辅助示意（控制时序交互与 3D 装机，不替代台架实测）：", foc.demoLinks, true),
       ),
     );
 
@@ -432,8 +460,8 @@
       el(
         "div",
         "link-groups",
-        buildLinkRow("源码与实测文档：", hub.docLinks),
-        buildLinkRow("3D 拓扑示意（仅装机模型，不替代实测结论）：", hub.demoLinks),
+        buildLinkRow("源码与实测文档：", hub.docLinks, false),
+        buildLinkRow("辅助示意（3D 装机模型，不替代实测结论）：", hub.demoLinks, true),
       ),
     );
 
@@ -696,6 +724,7 @@
     });
   }
 
+  setupThemeToggle();
   renderOverview();
   renderProjects();
   renderCases();
